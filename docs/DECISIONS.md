@@ -5,7 +5,7 @@ Model proposals are not recorded here unless T approved them.
 
 ## Working rules
 
-- **D-01** (2026-12-17) Working directives: in a definition phase, deliver definitions, options and questions, no code until the spec is approved. T decides; models propose. Nothing outside the task without asking. Questions are asked one at a time, all open questions are finished before new topics, and settled questions are not asked again.
+- **D-01** (2026-12-17) Working directives: in a definition phase, deliver definitions, options and questions, no code until the spec is approved. T decides; models propose. Nothing outside the task without asking. Questions are asked one at a time, all open questions are finished before new topics, and settled questions are not asked again. T's words: "asks one by one so we can cover them all and after we have covered them all then we can move on". T can still park a question himself (e.g. D-33).
 - **D-47** (2026-12-18) Repository working protocol approved, including ChatGPT's amendments (see WORKFLOW.md).
 - **D-48** (2026-12-18) Core language: C#/.NET. Other languages only inside tool adapters where the tool requires them (e.g. Python for Blender scripting). T delegated the choice.
 
@@ -23,7 +23,7 @@ Model proposals are not recorded here unless T approved them.
 - **D-10** (2026-12-18) Workers are defined by transformation specs (input, output, environment, allowed tools, standards, acceptance tests), never by job titles such as "coder" or "designer". Avoiding generic roles is why Crucible exists. Managers stay; their practical job is writing specs and connecting jobs.
 - **D-18** (2026-12-18) Every input a worker needs must be in its spec, which traces back to what the architect got from the creator. A missing input is a spec defect and escalates; workers never fetch. Workers apply their own expertise within their one task. Intensive or repetitive jobs scale out to parallel agents on the same spec.
 - **D-24** (2026-12-18) Management layers coordinate jobs with multiple agents; the lowest layer sits at the job.
-- **D-12** (2026-12-18) Toolchains are separate environments (e.g. C++ engine code and the Blender/three.js pipeline cannot share one). Parts converge only through finished outputs passed along the data flow.
+- **D-12** (2026-12-18) Different toolchains require separate environments (T's example: C++ engine code and the Blender/three.js model pipeline do not belong in the same place). Parts converge only through finished outputs passed along the data flow.
 
 ## Encapsulation and context
 
