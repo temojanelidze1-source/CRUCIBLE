@@ -74,7 +74,13 @@ The work structure **is** the project tree. There are no title-based roles [D-50
 | File (or class, or small group of files) | Worker | The file's implementation, per its transformation spec |
 
 - **The manager is the architect of its own folder:** layout, internal structure, public interface [D-53].
-- **Encapsulation is enforced by the build.** Each folder is a separate project; everything is `internal` by default except the declared public interface; references between projects are wired by the architect. Crossing a boundary fails compilation [D-50].
+- **Encapsulation is enforced by the build where the boundary is an assembly** [D-50]:
+  - a folder that is its own C# project (`.csproj`) keeps everything `internal` except its declared public interface;
+  - references between projects are wired by the architect;
+  - crossing such a boundary fails compilation.
+- **Ownership boundaries are not always build-enforced boundaries.** C# `internal` restricts access per assembly, so namespace folders inside the same project can see each other's internal members. The enforcement mechanism for same-assembly folders and for non-code asset folders is open (OPEN.md). Candidates:
+  - architecture tests or Roslyn analyzers that fail the build on forbidden namespace dependencies;
+  - path-scoped write permissions in the worker's environment.
 - **Contracts are real code**, e.g. interfaces and DTOs in a contracts project, built first so every worker compiles against them [D-50].
 - **Size is counted in the tree:** files and classes per folder, folders per manager. An oversized folder splits into subfolders with their own managers [D-50].
 - **Non-code follows the same rule,** e.g. `Assets/Characters/Knight/Mesh`, `Rig`, `Animations/…` [D-50].
@@ -98,7 +104,7 @@ A worker that finds work beyond its spec reports to its folder's manager. The ma
 Workers never invent interfaces.
 
 ### Shared files [D-52]
-Every shared file has exactly one owner, usually the manager of the folder it lives in. Examples: dependency-injection registration (`Program.cs`), route tables, configuration, migration ordering.
+Every shared file has exactly one owner, by default the manager of the folder it lives in (this default was part of the option T chose). Examples: dependency-injection registration (`Program.cs`), route tables, configuration, migration ordering.
 - Workers never edit shared files. They submit declarations in their output (e.g. "register `CreateOrder` at `POST /orders`").
 - The owner applies the declarations, checks for clashes, and builds.
 
@@ -111,15 +117,17 @@ Managers do not run continuously. The orchestrator wakes the responsible manager
 5. A folder has several workers needing coordination.
 6. A debugger's fix failed.
 7. The folder's files are complete: the manager checks the data flow between its files and runs the folder's functional tests before the folder counts as finished.
+8. A worker reports discovered work (D-51), including before any build exists.
+9. Declarations for a shared file the manager owns are pending (D-52).
 
 ### Finding unplanned work [D-54]
-1. **Acceptance tests first.** The test writer turns every requirement into executable acceptance tests before building starts.
+1. **Acceptance tests first, per stage.** Before implementation starts at each development stage, the test writer turns that stage's requirements into executable acceptance tests. Requirements discovered later get their tests before their implementation. This is consistent with progressive precision (D-49).
 2. **Walking skeleton.** Each stage starts with the smallest end-to-end build that runs, with stubs, and expands as the stage progresses. Substitutes are recorded with their limitations.
 3. **Two maps compared:**
-   - responsibility: requirement → test → owning folder and files;
-   - execution: test → executed code paths → files.
+   - responsibility: requirement → test → transformation spec → responsible folder and files;
+   - execution: test → executed code paths → actual artifacts consumed, with their versions.
 
-   A test with no responsible owner is missing work, and the architect is woken.
+   A test with no responsible owner is missing work, and the architect is woken. A mismatch where an owner does exist is also flagged: the test exercises correctly owned code but consumes a wrong artifact, or runs paths outside its spec. Ownership alone does not prove completeness.
 4. **Test results are classified**, so expected failures in unfinished code do not deploy debuggers:
    - passed against implementation;
    - passed against substitute;
@@ -163,7 +171,8 @@ Workers are identified by their transformation, never by a title [D-10]. Example
   - layers can only narrow;
   - handoffs are typed (verified facts, observed failures, hypotheses, proposed solutions, approved decisions);
   - the debugger forms its own diagnosis before seeing earlier diagnoses;
-  - managers are stateless, rebuilt from records per decision.
+  - broader manager responsibilities beyond §4a.
+- **Managers are rebuilt from the folder's records each time they're woken** [D-53].
 
 ## 7. Project definition (survey)
 

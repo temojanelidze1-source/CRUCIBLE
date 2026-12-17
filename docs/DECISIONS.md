@@ -82,9 +82,9 @@ Model proposals are not recorded here unless T approved them.
 
 - **D-50** (2026-12-18) The work structure is the project tree. No title-based roles (T: "you cant just make an art director … and get it to work"). The architect owns the solution layout and project references. A manager owns a folder (project or namespace folder) and its public interface. A worker owns files. Encapsulation is enforced by the build: separate projects, `internal` by default, declared public interfaces, references wired by the architect. Contracts are code, built first. Size is counted in files and classes per folder; oversized folders split into subfolders with their own managers. Non-code assets follow the same structure.
 - **D-51** (2026-12-18) A worker that finds work beyond its spec consults its folder's manager, and the manager decides: assign, escalate a missing contract, or create an experiment job. T: "its why we have managers".
-- **D-52** (2026-12-18) Each shared file has one owner. Workers submit declarations; the owner applies them, checks for clashes and builds.
-- **D-53** (2026-12-18) Managers are woken only by detected conditions and rebuilt from the folder's records. A manager does for its folder what the architect does for the project, and it must check its folder's data flow and functionality.
-- **D-54** (2026-12-18) Acceptance tests are written before implementation. Each stage starts with an expandable walking skeleton. Missing work is detected by comparing requirement responsibility with actual execution, and test results are classified so that expected failures don't trigger debuggers.
+- **D-52** (2026-12-18) Each shared file has one owner, by default the manager of the folder it lives in (part of the chosen option). Workers submit declarations; the owner applies them, checks for clashes and builds.
+- **D-53** (2026-12-18) Managers are woken only by detected conditions and rebuilt from the folder's records. A manager does for its folder what the architect does for the project. When its folder's files are complete, it is woken to check the folder's data flow and run its functional tests before the folder counts as finished.
+- **D-54** (2026-12-18) Acceptance tests are written before implementation, per stage. Each stage starts with an expandable walking skeleton. Missing work is detected by comparing requirement responsibility with actual execution, and test results are classified so that expected failures don't trigger debuggers.
 
 ## Parked by T
 
