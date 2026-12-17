@@ -78,6 +78,14 @@ Model proposals are not recorded here unless T approved them.
 - **D-45** (2026-12-18) When no prewritten option fits, the architect writes the question itself, marked unlisted. The gap is logged and classified as a missing option, a missing question, a missing interaction between facets, or a new facet. The project document keeps the creator's original answer, the architect's interpretation and the resulting requirements as separate records. Prewritten options exist for efficiency, not restriction.
 - **D-46** (2026-12-18) The architect points out true impossibilities to the creator with resolutions; difficult-but-solvable contradictions are handled by the system.
 
+## Work structure and managers (Issue #2)
+
+- **D-50** (2026-12-18) The work structure is the project tree. No title-based roles (T: "you cant just make an art director … and get it to work"). The architect owns the solution layout and project references. A manager owns a folder (project or namespace folder) and its public interface. A worker owns files. Encapsulation is enforced by the build: separate projects, `internal` by default, declared public interfaces, references wired by the architect. Contracts are code, built first. Size is counted in files and classes per folder; oversized folders split into subfolders with their own managers. Non-code assets follow the same structure.
+- **D-51** (2026-12-18) A worker that finds work beyond its spec consults its folder's manager, and the manager decides: assign, escalate a missing contract, or create an experiment job. T: "its why we have managers".
+- **D-52** (2026-12-18) Each shared file has one owner. Workers submit declarations; the owner applies them, checks for clashes and builds.
+- **D-53** (2026-12-18) Managers are woken only by detected conditions and rebuilt from the folder's records. A manager does for its folder what the architect does for the project, and it must check its folder's data flow and functionality.
+- **D-54** (2026-12-18) Acceptance tests are written before implementation. Each stage starts with an expandable walking skeleton. Missing work is detected by comparing requirement responsibility with actual execution, and test results are classified so that expected failures don't trigger debuggers.
+
 ## Parked by T
 
 - **D-33** (2026-12-18) How numbers (thresholds, budgets, counts) are set: no single rule; decided per component.
