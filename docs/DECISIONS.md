@@ -1,0 +1,83 @@
+# Decisions
+
+Decisions made by T only. Dated. Recorded from the design sessions of 2026-12-17/18.
+Model proposals are not recorded here unless T approved them.
+
+## Working rules
+
+- **D-01** (2026-12-17) Working directives: in a definition phase, deliver definitions, options and questions, no code until the spec is approved. T decides; models propose. Nothing outside the task without asking. Questions are asked one at a time, all open questions are finished before new topics, and settled questions are not asked again. T's words: "asks one by one so we can cover them all and after we have covered them all then we can move on". T can still park a question himself (e.g. D-33).
+- **D-47** (2026-12-18) Repository working protocol approved, including ChatGPT's amendments (see WORKFLOW.md).
+- **D-48** (2026-12-18) Core language: C#/.NET. Other languages only inside tool adapters where the tool requires them (e.g. Python for Blender scripting). T delegated the choice.
+
+## Overall concept
+
+- **D-02** (2026-12-17) Crucible is an encapsulated environment for multi-agent development, preventing context overfill, context wipe and task drift. Orchestration is a separate program outside the models' context. The development plan is generated and evolves under fixed rules. Data flows between parts as a DAG. Agents are assigned dynamically "based on how the tree of the project aka the roadmap evolves what needs to be checked". Tool environments are spun up on request. Separate specialists where needed. Multiple models and multiple approaches. APIs now, local models later.
+- **D-42** (2026-12-18) Crucible is general-purpose, not a game framework. Games are used as the test case because their pipelines are the hardest.
+- **D-03** (2026-12-17) Each project's architecture is generated from that project's requirements, including its scalability. One schema does not fit every project.
+- **D-09** (2026-12-18) Standard software-engineering vocabulary replaces the module/domain/node framing.
+- **D-14** (2026-12-18) Heavy generation (e.g. image-to-3D) runs through APIs, not locally. Crucible defines the framework; agents work out project-specific details.
+
+## Structure and roles
+
+- **D-05** (2026-12-17) Management layers: an architecture manager (architect), lower managers, and workers. Managers are needed because of complexity and to prevent context poisoning at every level.
+- **D-10** (2026-12-18) Workers are defined by transformation specs (input, output, environment, allowed tools, standards, acceptance tests), never by job titles such as "coder" or "designer". Avoiding generic roles is why Crucible exists. Managers stay; their practical job is writing specs and connecting jobs.
+- **D-18** (2026-12-18) Every input a worker needs must be in its spec, which traces back to what the architect got from the creator. A missing input is a spec defect and escalates; workers never fetch. Workers apply their own expertise within their one task. Intensive or repetitive jobs scale out to parallel agents on the same spec.
+- **D-24** (2026-12-18) Management layers coordinate jobs with multiple agents; the lowest layer sits at the job.
+- **D-12** (2026-12-18) Different toolchains require separate environments (T's example: C++ engine code and the Blender/three.js model pipeline do not belong in the same place). Parts converge only through finished outputs passed along the data flow.
+
+## Encapsulation and context
+
+- **D-04** (2026-12-17) Encapsulation must be explicitly defined. Its purpose: multi-agent assignment without context poisoning.
+- **D-11** (2026-12-18) Projects can only tighten isolation, never loosen it.
+- **D-16** (2026-12-18) What a worker sees of the tests is defined in its spec at creation: requirements plus example tests. The checker keeps withheld cases.
+- **D-20** (2026-12-18) The memory manager handles the context lifecycle (assemble, monitor, renew, retire). Its objective is the least context load that still works; this is one of the universal benchmarks. Shared knowledge stays in the project document, specs, library and save states.
+- **D-31** (2026-12-18) Measurement decides what a job type gets in its starting context. Material from completed work drops out unless needed again.
+
+## Verification and benchmarks
+
+- **D-06** (2026-12-17) Benchmarks and functional confirmers are set so that managers never parse the whole project. Accuracy comes from expected outputs; the architect holds project goals and documentation; every requirement bullet has its own checks.
+- **D-15** (2026-12-18) Code execution is a required core component (definition pending). Benchmarks are universal (e.g. functionality under load, size) and project-specific.
+- **D-23** (2026-12-18) Failure-case tests are mandatory in every spec. Specs also carry the known pitfalls relevant to the job.
+- **D-30** (2026-12-18) A dedicated test writer refills the withheld test pool; every case traces to a written requirement.
+- **D-27** (2026-12-18) Where and when the adversarial agent runs depends on the software; decided per project.
+
+## Failure handling
+
+- **D-07** (2026-12-17) The debugger is the most important role. Every level and every development stage has a bug reporter and a debugger. A new strong agent reads the code and the bug and fixes it; if the fix fails, it is terminated and a new manager is assigned.
+- **D-17** (2026-12-18) Workers get a number of attempts before the debugger is deployed. When to switch from continuing in the same context to a clean restart is set statistically from measured data.
+- **D-19** (2026-12-18) Debuggers read within their scope and fix only the failing job. Save states: every job's inputs and outputs are snapshotted, so failures are traced backward through the pipeline to the first wrong output; the fix happens there and downstream reruns from that checkpoint.
+- **D-21** (2026-12-18) Context restarts and failures are counted separately; both draw on the job's resource budget.
+- **D-22** (2026-12-18) Escalation goes to a stronger model, which enters as the debugger with the bug reports; its work is recorded separately.
+- **D-25** (2026-12-18) The debugger implements its own fix; an independent checker verifies it. Bigger changes go up to management.
+- **D-26** (2026-12-18) When a fix fails, the creator is notified and the system keeps trying. At about 10 failed rounds the job restarts from scratch from its last good inputs. Token spend matters less than what it buys.
+- **D-29** (2026-12-18) Fixed bugs become permanent checks, rules or library checks, with the creator's permission when this crosses projects.
+
+## Solution library
+
+- **D-08** (2026-12-17) A large solution library repo so context isn't bogged down; nodes are built like Lego from given pieces. Multi-gigabyte files must be accounted for.
+- **D-28** (2026-12-18) The library includes external code ("a million Lego bricks" searchable by models). Library first: every job searches before generating and keeps a search record. Reuse rate is a benchmark.
+- **D-32** (2026-12-18) No promotion process. A library brick is trusted only if it passes the current job's acceptance tests; if it fails, the LLM writes the code and the failure is noted on the brick.
+
+## Development stages and generation
+
+- **D-49** (2026-12-18) Development has stages; assignment, dismissal and reassignment follow them. Precision builds up progressively, not all at once.
+- **D-34** (2026-12-18) Features move through stages independently, ordered by causality (dependencies). The architecture outline may be inaccurate; components are added when functional tests or benchmark targets can't otherwise be met.
+- **D-35** (2026-12-18) Uncertainty generates experiment jobs, assigned automatically like any other job.
+- **D-36** (2026-12-18) The creator is involved only in discoveries that would brick the project (the spec can't be finished as written). Everything else the system resolves; the goal is finishing the spec.
+- **D-37** (2026-12-18) New specs get a full check before assignment (structure, technical review, executable probe where possible). Specs with a proven track record get a lighter review.
+- **D-38** (2026-12-18) Each stage's own tests decide acceptance, whatever the artifact's origin.
+- **D-39** (2026-12-18) With the user's permission, specs that worked go to the library, ranked on a leaderboard by size and load that models can access.
+- **D-40** (2026-12-18) First chart: combined lifecycle and agent activity.
+
+## Project definition (survey)
+
+- **D-13** (2026-12-18) The project document comes from a guided survey. It runs broad to narrow, core functionality before content layers (story, characters, locations), and the document is built up incrementally as answers come in. The creator picks reference examples where wording is ambiguous; the AI interprets answers. Researched pitfalls are summarized into a parameters section, with sources, and approved with the document.
+- **D-41** (2026-12-18) The architect runs the survey within Crucible's options; the creator mostly clicks choices. Option structures are prewritten to make the architect's job easier. The architect decides when enough has been gathered and points out gaps. The creator approves the project document.
+- **D-43** (2026-12-18) The creator starts by picking a software type (a preset bundle of facets); specifications flow from there; any facet can be added.
+- **D-44** (2026-12-18) Creator involvement is a setting chosen at the start: standard (default; asked only when a choice changes user experience, costs, data ownership, privacy or deployment) or detailed (asked about every technical consequence).
+- **D-45** (2026-12-18) When no prewritten option fits, the architect writes the question itself, marked unlisted. The gap is logged and classified as a missing option, a missing question, a missing interaction between facets, or a new facet. The project document keeps the creator's original answer, the architect's interpretation and the resulting requirements as separate records. Prewritten options exist for efficiency, not restriction.
+- **D-46** (2026-12-18) The architect points out true impossibilities to the creator with resolutions; difficult-but-solvable contradictions are handled by the system.
+
+## Parked by T
+
+- **D-33** (2026-12-18) How numbers (thresholds, budgets, counts) are set: no single rule; decided per component.

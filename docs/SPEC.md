@@ -1,0 +1,206 @@
+# Crucible — Specification v0.1
+
+Status: **draft for T's approval.**
+Every statement carries its basis:
+- **[D-xx]**: T's decision (see DECISIONS.md).
+- **[DRAFT]**: Claude and ChatGPT converged on it, but T has not explicitly decided it.
+
+On conflict, T's decisions win.
+
+---
+
+## 1. Purpose
+
+Crucible is a general-purpose environment in which LLM agents build software from a creator's requirements [D-02, D-42]. It prevents the failure modes of single-context agents (context overfill, context wipe, task drift, generic "do everything" roles) by:
+- encapsulating work;
+- defining every job precisely;
+- running orchestration as a separate program outside any model's context [D-02, D-10].
+
+Agents are assigned dynamically as the roadmap evolves and as work needs checking [D-02]. Tool environments are spun up on request [D-02]. Multiple models explore multiple approaches [D-02].
+
+Crucible's components are benchmarked [D-06, D-15, D-20]. [DRAFT] Measuring the same work with and without Crucible's structure is a goal of the playground; the MVP that would do this is not chosen.
+
+## 2. Principles
+
+1. **Specialization by transformation, not by title.** Every worker is defined by exactly what it transforms. No generic roles [D-10].
+2. **The structure carries the precision.** Specs are generated, checked and refined, so no agent needs to hold the whole project [D-49, D-06].
+3. **Encapsulation is non-negotiable.** Projects can only tighten it [D-11].
+4. **Build and measure, don't only predict.** Execution evidence drives generation [D-15, D-35]; [DRAFT] for the generation loop in §8.
+5. **The project document is the authority.** The system works autonomously to finish it; the creator is involved only when it can't be finished as written [D-36].
+6. **Library first.** Search before generating [D-28].
+
+## 3. Core entities
+
+| Entity | Definition |
+|---|---|
+| Project document | Approved requirements from the survey, including the pitfalls section [D-13] |
+| Architecture | Features, toolchains, pipelines and standards generated from the project document; may grow [D-03, D-34] |
+| Feature | A responsibility of the software whose parts may be built in several toolchains [D-12] |
+| Toolchain environment | An isolated environment defined by its tools, languages, runtimes and formats [D-12] |
+| Job | One transformation in one environment, defined by one transformation spec. Repetitive or intensive jobs may be split across parallel agents on the same spec [D-10, D-18, D-24] |
+| Transformation spec | The complete definition of a job (§5) [D-10] |
+| Artifact | A versioned job output with its producer [D-02, D-19]. [DRAFT] It also carries the development stage it was built for |
+| Save state | A snapshot of a job's inputs and outputs [D-19] |
+| Pipeline | The DAG of jobs connected by artifacts [D-02] |
+| Development stage | A maturity level defined by what must function [D-49, D-34] |
+
+## 4. Roles
+
+| Role | Responsibility | Basis |
+|---|---|---|
+| Creator | Picks options in the survey, approves the project document, decides project-bricking issues | D-36, D-41 |
+| Orchestrator (program) | Runs the pipeline, routes artifacts, enforces rules, keeps records and save states, controls progression, performs structural spec checks | D-02, D-37; [DRAFT] for the scope detail |
+| Architect | Runs the survey, decides when it is complete, holds the project goals and documentation, generates the architecture | D-05, D-06, D-41; [DRAFT] for project-wide standards |
+| Managers | Write transformation specs and connect jobs; layered; the lowest layer is activated at a job with more than one agent | D-05, D-10, D-24 |
+| Workers | Execute one transformation spec, applying their own expertise within that task; scale out for repetitive work | D-10, D-18 |
+| Checker | Verifies outputs against acceptance tests, including withheld cases | D-16, D-25 |
+| Test writer | Writes and replenishes test cases traced to requirements | D-30 |
+| Bug reporter | Produces reproducible bug records | D-07 |
+| Debugger | A stronger model deployed after the worker's attempts are exhausted; diagnoses, traces, fixes | D-07, D-22, D-25 |
+| Adversarial agent | Attacks outputs to expose failures; placement decided per project | D-27; [DRAFT] for sandbox design |
+| Pitfall researcher | Researches known problems per topic during the survey | D-13 |
+| Memory manager (component) | Context lifecycle with least-load objective | D-20 |
+
+Open: exact management tiers and manager scope (OPEN.md).
+
+## 5. Transformation spec
+
+Every job has a spec containing [D-10, D-18, D-23, D-49]:
+- **Inputs:** every required artifact with its format, traceable to the creator's requirements through the architect. Nothing may be missing; a gap is a spec defect.
+- **Outputs:** artifacts with formats and their consumers.
+- **Environment:** toolchain and version.
+- **Allowed tools.**
+- **Standards:** project-wide standards that apply, e.g. naming, scale, formats.
+- **Acceptance tests:** measurable, including mandatory failure-case tests; some cases withheld [D-16, D-23].
+- **Known pitfalls** relevant to the job [D-23].
+- **Development stage** the spec is written for [D-49].
+- **Library search record:** what was searched, candidates, why used or rejected [D-28].
+- **Attempt allowance** and resource budget (values per D-33).
+
+Workers are identified by their transformation, never by a title [D-10]. Examples:
+- "rigged biped glTF from mesh glTF + skeleton standard";
+- "combat clip glTF + timing data from rigged glTF + clip spec".
+
+## 6. Encapsulation
+
+- **Purpose:** multi-agent assignment without context poisoning [D-04].
+- **Projects can only tighten these rules** [D-11].
+- **Workers' context comes only from their spec.** A worker's context is assembled from its spec and the artifacts it names. Workers never fetch; missing inputs escalate as spec defects [D-18]. Other roles have their own access rules: survey research, management, and debugger access to save states [D-13, D-19].
+- **Test visibility** is defined in the spec: requirements plus example tests are visible; the checker holds withheld cases [D-16].
+- **Toolchains are isolated environments.** Parts converge only through finished artifacts [D-12].
+- **Debuggers** read within their scope and modify only the failing job [D-19].
+- **The memory manager** keeps each context at the least load that still works [D-20]. [DRAFT] It restarts contexts clean when they degrade.
+- **Restarts and failures** are counted separately. Both consume the job's resource budget [D-21].
+- **Starting context per job type** is tuned by measurement. Completed material drops out unless needed again [D-31].
+- [DRAFT] Further rules converged in discussion:
+  - effective permissions = project ∩ toolchain ∩ role ∩ job;
+  - layers can only narrow;
+  - handoffs are typed (verified facts, observed failures, hypotheses, proposed solutions, approved decisions);
+  - the debugger forms its own diagnosis before seeing earlier diagnoses;
+  - managers are stateless, rebuilt from records per decision.
+
+## 7. Project definition (survey)
+
+1. **Start type.** The creator picks a software type: a preset bundle of facets. Specifications flow out from there, and any facet can be added [D-43].
+2. **Involvement setting** [D-44]:
+   - *standard*, the default: the creator is asked only when a choice changes user experience, cost, data ownership, privacy or deployment;
+   - *detailed*: the creator is asked about every technical consequence.
+3. **Prewritten options.** The architect runs the survey within Crucible's prewritten options, and the creator mostly clicks [D-41]. Reference examples resolve ambiguous wording [D-13].
+4. **Order.** The survey goes broad to narrow. Core functionality comes before content layers (story, characters, locations), and the document is built up incrementally as answers come in [D-13].
+5. **Unlisted questions.** When no option fits, the architect writes the question itself, marked unlisted [D-45]. The gap is logged and classified as one of:
+   - a missing option;
+   - a missing question;
+   - a missing interaction between facets;
+   - a new facet.
+
+   The project document keeps the creator's original answer, the architect's interpretation and the resulting requirements as separate records [D-45].
+6. **Pitfall research.** Runs per topic and is summarized with sources into the pitfalls section, which is approved with the document [D-13].
+7. **Contradictions.** True impossibilities are pointed out to the creator with resolutions; solvable difficulties are handled by the system [D-46].
+8. **Stopping condition.** The architect decides when enough has been gathered and points out gaps [D-41].
+9. **Approval.** The creator approves the project document [D-41]. [DRAFT] The architect and pitfall researcher are dismissed at that point.
+
+[DRAFT] Facets carry:
+- activation conditions;
+- creator-facing options;
+- engineering implications;
+- relationships (requires, excludes, modifies, introduces, constrains);
+- pitfalls;
+- test categories.
+
+The project document keeps three separate records: the creator's original answer, the architect's interpretation, and the resulting requirements.
+
+## 8. Generation and precision
+
+- **Progressive precision.** Precision builds level by level: architect → managers → worker specs. No agent holds the whole picture [D-49].
+- **Growing architecture.** The architecture may grow when tests or benchmark targets can't be met [D-34].
+- **Experiment jobs.** Uncertainty becomes experiment jobs whose output is measured knowledge, assigned automatically [D-35].
+- **Spec checks.** New specs get a full check before assignment (structure check by the orchestrator, technical review, executable probe where possible); proven specs get a lighter check [D-37].
+- [DRAFT] Pipelines are generated from four sources:
+  - forward decomposition (what the inputs must undergo);
+  - backward decomposition from required functionality (mandatory per feature);
+  - independent technical review against discipline templates and pitfalls;
+  - execution probes.
+- [DRAFT] Specs are judged on three questions:
+  - producer feasibility;
+  - consumer sufficiency;
+  - technical completeness.
+
+## 9. Development stages and lifecycle
+
+- **Stages are defined by function.** Each stage is defined by what must actually work at that stage [D-34]; [DRAFT] for the stage definition fields.
+- **Independent features.** Features progress independently, ordered by causality [D-34].
+- **Acceptance per stage.** Each stage's own tests decide acceptance, whatever an artifact's origin [D-38].
+- **Agent lifecycle.** Assignment, dismissal and reassignment follow stages [D-49].
+- [DRAFT] Proposed lifecycle mechanics (all three are draft):
+  1. A worker is assigned when its job opens.
+  2. It is dismissed as soon as its output is accepted and saved.
+  3. A later stage reopens the artifact with a new spec and a fresh worker, starting from the saved state.
+- [DRAFT] Default stage set, adapted per project: requirements → technical investigation → prototype → integrated prototype → production → validation → release → maintenance.
+- [DRAFT] Carry-over treatments per artifact: retain, refine, replace, retire, defer.
+- [DRAFT] Acceptance levels: transformation accepted → interface validated (against a test stand-in) → integration accepted (with real consumers). Outstanding integrations are tracked.
+
+## 10. Verification and benchmarks
+
+- **Checks per requirement.** Every requirement bullet has its own checks; managers read results, not the project [D-06].
+- **Acceptance requires execution.** Functional acceptance is decided by executing the produced artifact and comparing the observed results with the expected outputs [D-06, D-15]. Agent assertions and feasibility probes never substitute for verifying the produced artifact.
+- **Mandatory failure-case tests**, plus known pitfalls in each spec [D-23].
+- **Withheld cases** are kept by the checker and replenished by the test writer [D-16, D-30].
+- **Benchmarks** are universal (e.g. functionality under load, size, context load) and project-specific [D-15, D-20].
+- **Adversarial testing** is placed per project [D-27].
+
+## 11. Failure handling
+
+1. **Worker attempts.** The worker gets a number of attempts. When to restart clean instead of continuing is set statistically [D-17].
+2. **Debugger.** When the attempts are exhausted, a bug report is filed and a stronger model enters as the debugger, recorded separately [D-07, D-22].
+3. **Backward tracing.** The debugger traces backward through save states to the first wrong output, fixes it there, and downstream reruns from that checkpoint [D-19].
+4. **Verification.** The debugger implements its fix; an independent checker verifies it; bigger changes go up [D-25].
+5. **Failed fix.** The unsuccessful debugger is terminated and a fresh manager is assigned [D-07]. The creator is **notified**, and the system keeps trying [D-26]. Notification is not intervention: the creator only decides on project-bricking discoveries [D-36].
+6. **Restart.** After about 10 failed rounds, the job restarts from scratch from its last good inputs [D-26].
+7. **Learning.** Fixed bugs become permanent checks, rules or library checks, with the creator's permission when this crosses projects [D-29].
+
+## 12. Discoveries and change
+
+- **Discoveries** are resolved by the system. The creator is involved only for project-bricking ones [D-36].
+- [DRAFT] Discoveries are classified, impact-assessed (cost computed from save-state dependencies), and only the affected work is revised. Spec versions are pinned per active job; workers never receive changing requirements mid-execution.
+
+## 13. Solution library
+
+- **Contents.** Crucible-made and external code, searchable [D-28].
+- **Library first.** Every job searches the library before generating and keeps a search record. Reuse rate is a benchmark [D-28].
+- **Trust.** There is no promotion process. A brick is trusted only by passing the current job's tests. On failure, the LLM writes the code and the failure is recorded against that specific brick [D-32].
+- **Proven specs.** Specs that worked are uploaded with permission and ranked on a leaderboard by size and load, which models can access when choosing specs [D-39].
+- [DRAFT] Library search happens during spec preparation, so selected bricks are part of the spec. This keeps D-28 and D-18 consistent.
+
+## 14. Large artifacts
+
+Multi-gigabyte files must be accounted for [D-08].
+- [DRAFT] Content-addressed storage; agents get handles and metadata, never raw files in context.
+- [DRAFT] Tools run on the files inside their environments, and checks return fixed-size results with references to the evidence.
+
+## 15. Technology
+
+- **Core:** C#/.NET [D-48].
+- **Adapters:** use the languages their tools require, e.g. Python for Blender scripting [D-48].
+- **Heavy generation** runs through external APIs [D-14].
+- **Agents** run through model APIs now, local models later [D-02].
+- **Code execution** design is open (OPEN.md).
