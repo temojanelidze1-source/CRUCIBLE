@@ -71,11 +71,11 @@ Model proposals are not recorded here unless T approved them.
 
 ## Project definition (survey)
 
-- **D-13** (2026-12-18) The project document comes from a guided survey. The creator picks reference examples where wording is ambiguous; the AI interprets answers. Researched pitfalls are summarized into a parameters section, with sources.
-- **D-41** (2026-12-18) The architect runs the survey within Crucible's options; the creator mostly clicks choices. Option structures are prewritten to make the architect's job easier. The architect decides when enough has been gathered and points out gaps.
+- **D-13** (2026-12-18) The project document comes from a guided survey. It runs broad to narrow, core functionality before content layers (story, characters, locations), and the document is built up incrementally as answers come in. The creator picks reference examples where wording is ambiguous; the AI interprets answers. Researched pitfalls are summarized into a parameters section, with sources, and approved with the document.
+- **D-41** (2026-12-18) The architect runs the survey within Crucible's options; the creator mostly clicks choices. Option structures are prewritten to make the architect's job easier. The architect decides when enough has been gathered and points out gaps. The creator approves the project document.
 - **D-43** (2026-12-18) The creator starts by picking a software type (a preset bundle of facets); specifications flow from there; any facet can be added.
 - **D-44** (2026-12-18) Creator involvement is a setting chosen at the start: standard (default; asked only when a choice changes user experience, costs, data ownership, privacy or deployment) or detailed (asked about every technical consequence).
-- **D-45** (2026-12-18) When no prewritten option fits, the architect writes the question itself, marked unlisted, and the gap is logged. Prewritten options exist for efficiency, not restriction.
+- **D-45** (2026-12-18) When no prewritten option fits, the architect writes the question itself, marked unlisted. The gap is logged and classified as a missing option, a missing question, a missing interaction between facets, or a new facet. The project document keeps the creator's original answer, the architect's interpretation and the resulting requirements as separate records. Prewritten options exist for efficiency, not restriction.
 - **D-46** (2026-12-18) The architect points out true impossibilities to the creator with resolutions; difficult-but-solvable contradictions are handled by the system.
 
 ## Parked by T
