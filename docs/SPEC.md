@@ -61,7 +61,81 @@ Crucible's components are benchmarked [D-06, D-15, D-20]. [DRAFT] Measuring the 
 | Pitfall researcher | Researches known problems per topic during the survey | D-13 |
 | Memory manager (component) | Context lifecycle with least-load objective | D-20 |
 
-Open: exact management tiers and manager scope (OPEN.md).
+Manager and worker scope are defined by the project tree (§4a) [D-50].
+
+## 4a. Work structure: the project tree
+
+The work structure **is** the project tree. There are no title-based roles [D-50].
+
+| Level | Owner | Owns |
+|---|---|---|
+| Solution | Architect | Solution layout, the projects/folders, references between them |
+| Folder (C# project / `.csproj` or namespace folder; asset folder for non-code) | Manager | The folder's internal structure, its public interface, its shared files, its specs |
+| File (or class, or small group of files) | Worker | The file's implementation, per its transformation spec |
+
+- **The manager is the architect of its own folder:** layout, internal structure, public interface [D-53].
+- **Encapsulation is enforced by the build where the boundary is an assembly** [D-50]:
+  - a folder that is its own C# project (`.csproj`) keeps everything `internal` except its declared public interface;
+  - references between projects are wired by the architect;
+  - crossing such a boundary fails compilation.
+- **Ownership boundaries are not always build-enforced boundaries.** C# `internal` restricts access per assembly, so namespace folders inside the same project can see each other's internal members. The enforcement mechanism for same-assembly folders and for non-code asset folders is open (OPEN.md). Candidates:
+  - architecture tests or Roslyn analyzers that fail the build on forbidden namespace dependencies;
+  - path-scoped write permissions in the worker's environment.
+- **Contracts are real code**, e.g. interfaces and DTOs in a contracts project, built first so every worker compiles against them [D-50].
+- **Size is counted in the tree:** files and classes per folder, folders per manager. An oversized folder splits into subfolders with their own managers [D-50].
+- **Non-code follows the same rule,** e.g. `Assets/Characters/Knight/Mesh`, `Rig`, `Animations/…` [D-50].
+
+Example (order service):
+```
+Orders.sln                         architect
+├── src/Orders.Contracts/          contracts, built first
+├── src/Orders.Domain/             manager; Entities/*.cs → workers
+├── src/Orders.Api/                manager; Endpoints/*.cs → workers
+├── src/Orders.Infrastructure/     manager; Payments/, Email/ → workers
+└── tests/Orders.Tests/            test writer, mirrors src/
+```
+
+### Discovered work [D-51]
+A worker that finds work beyond its spec reports to its folder's manager. The manager decides:
+- assign a new file;
+- escalate a missing interface to the contracts owner;
+- create an experiment job (D-35).
+
+Workers never invent interfaces.
+
+### Shared files [D-52]
+Every shared file has exactly one owner, by default the manager of the folder it lives in (this default was part of the option T chose). Examples: dependency-injection registration (`Program.cs`), route tables, configuration, migration ordering.
+- Workers never edit shared files. They submit declarations in their output (e.g. "register `CreateOrder` at `POST /orders`").
+- The owner applies the declarations, checks for clashes, and builds.
+
+### When managers run [D-53]
+Managers do not run continuously. The orchestrator wakes the responsible manager on detected conditions only, and rebuilds it from the folder's records each time:
+1. A file required by the tree has no worker.
+2. The build fails on an interface mismatch.
+3. Declarations clash (route, migration slot, registry key).
+4. An acceptance test has no owning folder. This includes the initial decomposition.
+5. A folder has several workers needing coordination.
+6. A debugger's fix failed.
+7. The folder's files are complete: the manager checks the data flow between its files and runs the folder's functional tests before the folder counts as finished.
+8. A worker reports discovered work (D-51), including before any build exists.
+9. Declarations for a shared file the manager owns are pending (D-52).
+
+### Finding unplanned work [D-54]
+1. **Acceptance tests first, per stage.** Before implementation starts at each development stage, the test writer turns that stage's requirements into executable acceptance tests. Requirements discovered later get their tests before their implementation. This is consistent with progressive precision (D-49).
+2. **Walking skeleton.** Each stage starts with the smallest end-to-end build that runs, with stubs, and expands as the stage progresses. Substitutes are recorded with their limitations.
+3. **Two maps compared:**
+   - responsibility: requirement → test → transformation spec → responsible folder and files;
+   - execution: test → executed code paths → actual artifacts consumed, with their versions.
+
+   A test with no responsible owner is missing work, and the architect is woken. A mismatch where an owner does exist is also flagged: the test exercises correctly owned code but consumes a wrong artifact, or runs paths outside its spec. Ownership alone does not prove completeness.
+4. **Test results are classified**, so expected failures in unfinished code do not deploy debuggers:
+   - passed against implementation;
+   - passed against substitute;
+   - failed against unfinished code (expected work);
+   - failed against finished code (bug);
+   - blocked by a prerequisite;
+   - no owner;
+   - defective test.
 
 ## 5. Transformation spec
 
@@ -97,7 +171,8 @@ Workers are identified by their transformation, never by a title [D-10]. Example
   - layers can only narrow;
   - handoffs are typed (verified facts, observed failures, hypotheses, proposed solutions, approved decisions);
   - the debugger forms its own diagnosis before seeing earlier diagnoses;
-  - managers are stateless, rebuilt from records per decision.
+  - broader manager responsibilities beyond §4a.
+- **Managers are rebuilt from the folder's records each time they're woken** [D-53].
 
 ## 7. Project definition (survey)
 
