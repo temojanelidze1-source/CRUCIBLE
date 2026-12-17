@@ -4,7 +4,7 @@ Unresolved questions, parked topics and outstanding decisions. Each needs discus
 
 ## Parked topics (need a discussion round)
 
-1. **Code execution** (D-15). Environments per toolchain; who can run what; result format (fixed-size result + evidence references); resource limits (CPU, RAM, GPU as an exclusive queued resource, disk, time); sandboxing of generated code; reproducibility; where execution physically runs (T's PC: RTX 5060 8 GB VRAM, 32 GB RAM; cloud; or mixed).
+1. **Code execution** (D-15; architecture decided in D-55 to D-57). Remaining steps: permissions, resources, location (including which deployment modes to support), safety and recovery, evidence. Environments per toolchain; who can run what; result format (fixed-size result + evidence references); resource limits (CPU, RAM, GPU as an exclusive queued resource, disk, time); sandboxing of generated code; reproducibility; where execution physically runs (T's PC: RTX 5060 8 GB VRAM, 32 GB RAM; cloud; or mixed).
 2. **Generation precision**: how specs gain precision level by level; where expert pipeline knowledge comes from (discipline templates in the library, research at blueprint time, or both). Partly converged as drafts — see SPEC §8.
 3. **Remaining management detail** (scope decided in D-50 to D-54):
    - how isolation is enforced for namespace folders inside one assembly and for non-code asset folders (C# `internal` only enforces per assembly);
