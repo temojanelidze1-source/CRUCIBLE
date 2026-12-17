@@ -89,7 +89,7 @@ Model proposals are not recorded here unless T approved them.
 ## Code execution (Issue #4)
 
 - **D-55** (2026-12-18) Runners advertise capabilities (OS, isolation boundary, toolchain versions, GPU/driver/graphics API, display mode, network policy); specs declare requirements; if no runner matches, the run is blocked, never silently downgraded. Crucible can be a downloadable app (runners on the user's machine) or a hosted web app whose backend provides runners; the capability model applies to both.
-- **D-56** (2026-12-18) Generated code always runs behind a VM boundary or a qualified equivalent, never in a plain shared-kernel container, so a bad run cannot brick the device. Without the required virtualization, such runs are blocked.
+- **D-56** (2026-12-18) Generated code always runs behind a VM boundary or an explicitly qualified equivalent, never in a plain shared-kernel container, to reduce the risk of damage to the host device (T: "so we dont brick the device"). Execution of generated code is blocked unless the selected runner provides a VM boundary or an explicitly qualified equivalent. No alternative qualifies merely by advertising a capability.
 - **D-57** (2026-12-18) A worker's output is frozen as a content-addressed snapshot and tested in a fresh, separate environment; withheld tests stay outside the worker's environment; results reference the exact snapshot, stage, spec, test suite and environment. Verified snapshots move along the data flow: downstream jobs consume a specific snapshot ID.
 
 ## Parked by T

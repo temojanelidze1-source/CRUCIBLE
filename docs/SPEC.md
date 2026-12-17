@@ -283,7 +283,7 @@ Multi-gigabyte files must be accounted for [D-08].
 ## 16. Execution architecture
 
 - **Capability-based runners** [D-55]. Runners advertise capabilities; specs declare requirements; the orchestrator matches them. No match means the run is blocked, never downgraded. Runners can be local (downloadable app) or hosted (web app backend).
-- **Isolation** [D-56]. Generated code runs behind a VM boundary or an equivalent that has been explicitly qualified. Plain containers are allowed only for trusted operations that execute no generated code.
+- **Isolation** [D-56]. The goal is to reduce the risk of damage to the host device. Execution of generated code is blocked unless the selected runner provides a VM boundary or an explicitly qualified equivalent. Advertising a capability is not qualification. Plain containers are allowed only for trusted operations that execute no generated code.
 - **Attempts and runs** [DRAFT]. Each attempt gets a private workspace with scratch and staging space, created from immutable inputs. Build, probe and test requests are separate runs with their own IDs. Agents never execute anything directly: the orchestrator resolves spec-authorized operations on the trusted side. Only declared inputs are visible. Shared package caches are read-only. Publication goes through the orchestrator.
 - **Frozen candidate, clean verification** [D-57]. Outputs are frozen as content-addressed snapshots and tested in a fresh environment. Withheld tests stay outside the worker's environment. Results reference the snapshot, stage, spec, test suite and environment. Downstream jobs consume a specific verified snapshot ID.
 - **Reproduction key** [DRAFT]: image digest + input snapshot IDs + operation + dependency lockfiles + runner capability record.
