@@ -279,7 +279,7 @@ Multi-gigabyte files must be accounted for [D-08].
 - **Adapters:** use the languages their tools require, e.g. Python for Blender scripting [D-48].
 - **Heavy generation** runs through external APIs [D-14].
 - **Agents** run through model APIs now, local models later [D-02].
-- **Code execution:** architecture (§16, D-55 to D-57), permissions (§17, D-58 to D-62) resources (§18, D-63 to D-66) and location (§19, D-67 to D-70) are decided. Safety and recovery, and evidence are open (OPEN.md).
+- **Code execution:** architecture (§16, D-55 to D-57), permissions (§17, D-58 to D-62) resources (§18, D-63 to D-66) location (§19, D-67 to D-70) and safety and recovery (§20, D-71 to D-75) are decided. Evidence is open (OPEN.md).
 
 ## 16. Execution architecture
 
@@ -391,3 +391,48 @@ Multi-gigabyte files must be accounted for [D-08].
   - Qualifying one export, e.g. a mesh export, never authorizes opening the original file outside isolation.
 - [DRAFT] **Toolchain distribution.** A signed catalog maps toolchain versions to image digests or local build recipes. Active attempts are pinned to their image. Revoked versions block new runs.
 - [DRAFT] **Windows GPU qualification.** Booting, GPU backend access and D-56 isolation are separate claims. The first D-35 experiment after building starts verifies them on T's RTX 5060, with CPU fallback disallowed and isolation recorded separately.
+
+## 20. Safety and recovery
+
+- [DRAFT] **Event log.** The orchestrator's state is an append-only event log, written durably before effects (local-first: SQLite WAL). Recovery replays the log and reconciles runs, VMs and reservations. Idempotency keys identify logical operations.
+- **Crash safety** [D-71]:
+  - at most one accepted publication per logical operation;
+  - external effects are recorded as intent → outcome; after a crash, intent without outcome is `uncertain`;
+  - no blind retry: reconcile with the provider, otherwise the operation stays blocked for the creator;
+  - the reservation is held until reconciled.
+- **Suspect runners** [D-72]:
+  - silence means suspect: publication and API authority are revoked on lease expiry;
+  - the runner self-stops even when offline; capacity is reclaimed only after confirmed teardown;
+  - **resumption** happens from the last committed save state, and only on a healthy, eligible (D-55), authorized runner, respecting Pause/Stop (D-63), placement authorization (D-68) and data authorization (D-69); if no runner qualifies, the work waits;
+  - D-71 uncertain operations stay blocked;
+  - a returning runner's late results are kept as evidence only;
+  - repeat offenders are quarantined;
+  - infrastructure losses are excluded from both worker attempts (D-17) and failed-fix rounds (D-26); actual resource consumption is still accounted.
+- **Conflicting test results** [D-73]:
+  - **Separate path.** This is a separate path from ordinary debugger deployment (§4, §11): conflicting verdicts trigger investigation immediately, without exhausting worker attempts first.
+  - **Handling.** Acceptance is withheld, both comparable results are preserved, and bounded repeats run in fresh environments. Never retry until green.
+  - **Investigation chain:**
+    1. the orchestrator detects the conflict and runs the repeats;
+    2. a debugger classifies the cause with evidence;
+    3. routing:
+       - a defective test goes to the test writer;
+       - nondeterministic code goes to the debugger, or to a repair assignment for the producing job;
+       - environment drift goes to runner qualification, and that runner's results are excluded until it requalifies.
+  - **Non-verdicts.** A disconnected runner or a timeout supplies no functional verdict.
+  - **Escalation.** The folder manager is woken only for structural causes; the result stays unresolved at the investigation limit.
+- **Damaged history** [D-74]:
+  - **Read-only recovery mode:** dispatch, publication and deletion stay disabled throughout recovery.
+  - **Restore:** the newest verified history snapshot is restored into a separate location; only a verified contiguous tail is replayed; charges and reservations are reconciled before writes are enabled.
+  - **Fresh consent:** after damaged-history recovery, the creator must grant every data-transfer approval again (D-69). Nothing is restored automatically, including for reconciliation requests that would send data. An ordinary restart with intact history keeps valid approvals.
+  - **Salvage:** if no trustworthy history remains, only separate unverified salvage into a new project is allowed.
+  - **Regular history snapshots:** Crucible takes consistent snapshots of its own history automatically and keeps several past ones.
+- **Rollback and backup** [D-75]:
+  - **Atomic repointing.** Rollback atomically repoints to earlier verified, compatible snapshots. History is preserved; the rollback itself is an event.
+  - **Downstream consistency.** Downstream results must correspond to the restored inputs. If rollback swaps input B back to A, outputs built from B are not re-checked as if they matched A. Either the matching earlier downstream result built from A is restored, or the output is rebuilt against A, then re-verified under D-57.
+  - **Irreversible effects.** Payments, transfers and external writes are shown to the creator.
+  - **Backups** are self-contained bundles, re-verified by hash on restore. Off-device backups need D-69 approval.
+- [DRAFT] **Storage integrity:** atomic writes (temp, fsync, rename); durable-before-reference; in-flight protection from GC; incremental hash scrubbing; corrupted objects quarantined, with dependents marked stale.
+- [DRAFT] **Acceptance cases:**
+  - power loss after provider acceptance but before the receipt is stored;
+  - a disconnected runner returning after reassignment;
+  - an older backup containing a since-revoked authorization.
