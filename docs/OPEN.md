@@ -4,7 +4,9 @@ Unresolved questions, parked topics and outstanding decisions. Each needs discus
 
 ## Parked topics (need a discussion round)
 
-1. **Code execution** (D-15; architecture decided in D-55 to D-57). Permissions decided in D-58 to D-62; resources in D-63 to D-66. Remaining steps: location (including which deployment modes to support), safety and recovery, evidence. Environments per toolchain; who can run what; result format (fixed-size result + evidence references); resource limits (CPU, RAM, GPU as an exclusive queued resource, disk, time); sandboxing of generated code; reproducibility; where execution physically runs (T's PC: RTX 5060 8 GB VRAM, 32 GB RAM; cloud; or mixed).
+1. **Code execution** (D-15). Decided policies: architecture (D-55 to D-57), permissions (D-58 to D-62), resources (D-63 to D-66). Remaining steps: location (including which deployment modes to support), safety and recovery, evidence. Unresolved details within the decided steps:
+   - implementation of the reservation lifecycle and outcome states (SPEC §18 drafts);
+   - **hosted retention funding:** what happens when advance funding for protected or user-kept data runs out. D-65 requires a hard ceiling and D-66 protects the data, so the funding period and renewal behavior stay open. Neither unapproved charges nor deletion is assumed.
 2. **Generation precision**: how specs gain precision level by level; where expert pipeline knowledge comes from (discipline templates in the library, research at blueprint time, or both). Partly converged as drafts — see SPEC §8.
 3. **Remaining management detail** (scope decided in D-50 to D-54):
    - how isolation is enforced for namespace folders inside one assembly and for non-code asset folders (C# `internal` only enforces per assembly);
