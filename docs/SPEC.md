@@ -119,6 +119,7 @@ Managers do not run continuously. The orchestrator wakes the responsible manager
 7. The folder's files are complete: the manager checks the data flow between its files and runs the folder's functional tests before the folder counts as finished.
 8. A worker reports discovered work (D-51), including before any build exists.
 9. Declarations for a shared file the manager owns are pending (D-52).
+10. A package request is pending for the folder (D-60, D-61), including one raised by a bundle probe before any worker exists.
 
 ### Finding unplanned work [D-54]
 1. **Acceptance tests first, per stage.** Before implementation starts at each development stage, the test writer turns that stage's requirements into executable acceptance tests. Requirements discovered later get their tests before their implementation. This is consistent with progressive precision (D-49).
@@ -287,3 +288,38 @@ Multi-gigabyte files must be accounted for [D-08].
 - **Attempts and runs** [DRAFT]. Each attempt gets a private workspace with scratch and staging space, created from immutable inputs. Build, probe and test requests are separate runs with their own IDs. Agents never execute anything directly: the orchestrator resolves spec-authorized operations on the trusted side. Only declared inputs are visible. Shared package caches are read-only. Publication goes through the orchestrator.
 - **Frozen candidate, clean verification** [D-57]. Outputs are frozen as content-addressed snapshots and tested in a fresh environment. Withheld tests stay outside the worker's environment. Results reference the snapshot, stage, spec, test suite and environment. Downstream jobs consume a specific verified snapshot ID.
 - **Reproduction key** [DRAFT]: image digest + input snapshot IDs + operation + dependency lockfiles + runner capability record.
+
+## 17. Permissions
+
+- **Three grants per attempt** [D-58]:
+
+  | Grant | Covers | Enforced by |
+  |---|---|---|
+  | Visibility | what enters the agent's context | context assembly |
+  | Process access | what a run can read, write and reach | VM mounts, egress firewall |
+  | Publication | owned outputs and typed reports | orchestrator check |
+
+  The manifest is bound to the attempt, the spec revision and the input snapshots.
+- **Revocation** [D-58]. On reassignment, the prior manifest loses all authority. Late results or reports from the old attempt cannot be published, even if their IDs match; they are kept only as historical evidence.
+- **Build visibility example.** A worker sees its own file and the interfaces it uses. The build runs in a separate VM against the assembled project inputs. The worker receives only diagnostics scoped to its file, plus interface mismatches [D-58].
+- **Role boundaries** [D-59]:
+  - test writers never see implementation;
+  - managers never edit worker implementation;
+  - debuggers trace one edge at a time, and repairs are new assignments to the producing job.
+- **Packages** [D-60, D-61]:
+  - offline-only, with pinned, verified per-job bundles proven by a clean offline build probe;
+  - the folder manager approves requests within project policy, and the orchestrator enforces that policy independently;
+  - bundles are versioned with spec revisions, so plan changes are supported.
+- **Package request path** [D-60, D-61]:
+  1. A missing package, found by a worker or by a bundle probe before any worker is assigned, pauses the affected job at its save state and creates a package request.
+  2. The responsible folder manager is woken (§4a, condition 10).
+  3. The manager approves or rejects the request within policy, and the orchestrator checks the policy.
+  4. The trusted fetch service retrieves the package and verifies it against its lockfile hash. Install hooks and recipes run only inside qualified isolation (D-56).
+  5. A revised bundle is built and must pass a clean offline probe.
+  6. Only then does the job resume, from its save state, bound to the revised spec revision and inputs under a new manifest (D-58). Approval alone never resumes a job with a stale bundle.
+- **External APIs** [D-62]:
+  - calls go only through the orchestrator-side proxy, and keys never enter the sandbox;
+  - each grant binds an approved operation, its permitted inputs and a per-job quota;
+  - the proxy logs every call without secrets or payloads;
+  - the user is notified of external API use: services called, call counts, and cost against quota. Notification cadence is open.
+- [DRAFT] Full role permission table: Issue #6.
