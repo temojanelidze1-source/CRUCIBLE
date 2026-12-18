@@ -323,3 +323,33 @@ Multi-gigabyte files must be accounted for [D-08].
   - the proxy logs every call without secrets or payloads;
   - the user is notified of external API use: services called, call counts, and cost against quota. Notification cadence is open.
 - [DRAFT] Full role permission table: Issue #6.
+
+## 18. Resources
+
+- **Creator protection** [D-63]:
+  - a reserved host share;
+  - an adjustable ceiling on Crucible's total use;
+  - **Pause** (cooperative: drain to checkpoints);
+  - **Stop** (forced containment: discard staging, keep the last save state).
+- **Capacity:**
+  - work runs slower when capacity is short [D-64];
+  - [DRAFT] runs declare resource requests and runners report capacity, with VM footprint measured (not assumed);
+  - [DRAFT] admission is atomic, so two runs can't claim the same free memory.
+- **Feasibility check at project start** [D-64]. Requirements are compared with runner capabilities, and impossibilities are reported immediately.
+- **Scheduling** [D-64]. Default: longest remaining dependency chain to the next milestone first, with aging. [DRAFT] Repairs inherit the urgency of the work they block. GPU work is one job at a time within Crucible, checked against the runtime VRAM budget.
+- **Hosted spending** [D-65]:
+  - a hard ceiling per project;
+  - charges are reserved before they occur;
+  - jobs are blocked at the ceiling;
+  - retention costs are reserved in advance.
+- **Storage** [D-66]:
+  - a global ceiling plus per-project retention and quota;
+  - protected references are never collected;
+  - grace-period GC with a final reference check;
+  - user-kept items are protected.
+- [DRAFT] **Reservation lifecycle:** reserve → admit → measure → reconcile → release, with distinct rules for reusable capacity, consumed funds and persistent storage.
+- [DRAFT] **Outcome states**, none consuming a failed-test allowance:
+  - `waiting_capacity`
+  - `blocked_capability`
+  - `budget_exhausted`
+  - `resource_exceeded` (demand recorded as a lower bound)
