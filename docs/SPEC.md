@@ -279,7 +279,7 @@ Multi-gigabyte files must be accounted for [D-08].
 - **Adapters:** use the languages their tools require, e.g. Python for Blender scripting [D-48].
 - **Heavy generation** runs through external APIs [D-14].
 - **Agents** run through model APIs now, local models later [D-02].
-- **Code execution:** architecture decided in D-55 to D-57 (§16). Permissions, resources, location, safety and evidence are open (OPEN.md).
+- **Code execution:** architecture (§16, D-55 to D-57), permissions (§17, D-58 to D-62) and resources (§18, D-63 to D-66) are decided. Location, safety and recovery, and evidence are open (OPEN.md).
 
 ## 16. Execution architecture
 
@@ -323,3 +323,41 @@ Multi-gigabyte files must be accounted for [D-08].
   - the proxy logs every call without secrets or payloads;
   - the user is notified of external API use: services called, call counts, and cost against quota. Notification cadence is open.
 - [DRAFT] Full role permission table: Issue #6.
+
+## 18. Resources
+
+- **Creator protection** [D-63]:
+  - **Reserved share:** a share of CPU, RAM and disk that Crucible never uses, checked against actual host load before each launch.
+  - **Ceiling:** a user-adjustable ceiling on Crucible's total use.
+  - **Pause:** immediately prevents new launches and new paid calls; running work is asked to checkpoint; status shows **draining** until resources are actually released.
+  - **Stop:** terminates the VMs, discards unfinished staging, preserves the last committed save state.
+  - **Hard-limit termination** (timeout, memory, disk) takes the Stop path.
+- **Capacity** [D-64]. With insufficient capacity, work runs slower.
+- **Feasibility check at project start** [D-64]. Requirements are compared with runner capabilities, and anything the machine can't run at all is reported to the creator immediately.
+- **Scheduling** [D-64]. Ordering is internal. The default is longest estimated remaining duration along the dependency chain to the next milestone.
+- [DRAFT] Scheduling details:
+  - aging against starvation;
+  - repairs inherit the urgency of the work they block;
+  - GPU work one job at a time within Crucible, checked against the runtime VRAM budget;
+  - runs declare resource requests and runners report capacity, with the VM footprint measured, not assumed;
+  - admission is atomic, so two runs can't claim the same free memory.
+- **Hosted spending** [D-65]:
+  - The hosted version is a paid service.
+  - Each project has a hard ceiling covering compute, storage, transfer and APIs.
+  - Charges are reserved before they occur.
+  - Reaching the ceiling blocks work without counting as a failure, and the user is notified.
+  - Retention costs of protected snapshots are reserved in advance.
+  - [DRAFT] Status name `budget_exhausted`.
+- **Storage** [D-66]:
+  - A global ceiling per store, with an emergency reserve.
+  - Per-project retention and quota.
+  - **Protected:** anything referenced by accepted work, open jobs, trace history, pending checks or recorded decisions.
+  - **Collection:** everything else is collected after a grace period with a final reference check.
+  - **User-kept items:** items the user keeps for future projects are protected and **count against their quota**.
+  - **Full store:** if protected data fills the store, new work is blocked and the user gets an explanation of what is occupying the space. No silent eviction, no indefinite wait.
+- [DRAFT] Reservation lifecycle: reserve → admit → measure → reconcile → release, with distinct rules for reusable capacity, consumed funds and persistent storage.
+- [DRAFT] Outcome states, none consuming a failed-test allowance:
+  - `waiting_capacity`
+  - `blocked_capability`
+  - `budget_exhausted`
+  - `resource_exceeded` (demand recorded as a lower bound)
