@@ -279,7 +279,7 @@ Multi-gigabyte files must be accounted for [D-08].
 - **Adapters:** use the languages their tools require, e.g. Python for Blender scripting [D-48].
 - **Heavy generation** runs through external APIs [D-14].
 - **Agents** run through model APIs now, local models later [D-02].
-- **Code execution:** architecture (§16, D-55 to D-57), permissions (§17, D-58 to D-62) resources (§18, D-63 to D-66) location (§19, D-67 to D-70) and safety and recovery (§20, D-71 to D-75) are decided. Evidence is open (OPEN.md).
+- **Code execution:** architecture (§16, D-55 to D-57), permissions (§17, D-58 to D-62) resources (§18, D-63 to D-66) location (§19, D-67 to D-70) safety and recovery (§20, D-71 to D-75) and evidence (§21, D-76 to D-79) are decided.
 
 ## 16. Execution architecture
 
@@ -436,3 +436,32 @@ Multi-gigabyte files must be accounted for [D-08].
   - power loss after provider acceptance but before the receipt is stored;
   - a disconnected runner returning after reassignment;
   - an older backup containing a since-revoked authorization.
+
+## 21. Evidence
+
+- **Per-phase records** [D-76]:
+
+  | Phase | Owner |
+  |---|---|
+  | Admission | orchestrator |
+  | Execution | runner (orchestrator if the runner is gone) |
+  | Verification | checker |
+  | Publication | orchestrator |
+
+  Investigations and uncertain effects are linked records and never edit run records. Unknown is never recorded as zero.
+- **Completeness** [D-77]:
+  - the checker fixes the required test-case identities before execution;
+  - acceptance needs a result for each identity;
+  - a missing result blocks acceptance and is neither pass nor fail.
+- **Role views** [D-78]:
+  - visibility first;
+  - labeled truncation with the total and a reference;
+  - missing evidence flagged separately from truncated evidence;
+  - uncovered requirements always visible.
+  - Handled by dedicated evidence agents; their role spec is open.
+- **Creator view and controls** [D-79]. Defined as data now, UI later (§21 list in D-79).
+- **Artistic influence** [D-80]. Visual software gives the creator influence over artistic results; review gates in the asset pipeline are open.
+- [DRAFT] **Bounded records:** manifests, per-case results and evidence indexes live in storage; the record holds digests, references, counts and a summary.
+- [DRAFT] **Formats:** TRX/JUnit (tests), SARIF (diagnostics; a common format across disciplines), Cobertura (coverage), JSON (benchmarks).
+- [DRAFT] **Diagnostic grouping** is by deterministic signature, which is not proof of a common cause.
+- [DRAFT] **Roles of evidence:** the runner attests execution, the checker evaluates, the orchestrator decides publication. A hash proves bytes unchanged, not truthfulness.
