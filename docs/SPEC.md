@@ -279,7 +279,7 @@ Multi-gigabyte files must be accounted for [D-08].
 - **Adapters:** use the languages their tools require, e.g. Python for Blender scripting [D-48].
 - **Heavy generation** runs through external APIs [D-14].
 - **Agents** run through model APIs now, local models later [D-02].
-- **Code execution:** architecture (§16, D-55 to D-57), permissions (§17, D-58 to D-62) and resources (§18, D-63 to D-66) are decided. Location, safety and recovery, and evidence are open (OPEN.md).
+- **Code execution:** architecture (§16, D-55 to D-57), permissions (§17, D-58 to D-62) resources (§18, D-63 to D-66) and location (§19, D-67 to D-70) are decided. Safety and recovery, and evidence are open (OPEN.md).
 
 ## 16. Execution architecture
 
@@ -361,3 +361,33 @@ Multi-gigabyte files must be accounted for [D-08].
   - `blocked_capability`
   - `budget_exhausted`
   - `resource_exceeded` (demand recorded as a lower bound)
+
+## 19. Location
+
+- **Local first** [D-67]. The downloadable version is built first, on T's machine as the reference. Hosted and hybrid come later through the same runner interface.
+- [DRAFT] **Topologies:** local, hosted, hybrid (a runner pool with members in both places). Remote runners connect outbound only.
+- **Placement authorization** [D-68]. Technical matching (*can* it run there) and placement authorization (*may* it go there) are separate checks.
+  - There is no automatic paid fallback.
+  - A job that requires a paid remote runner waits, before any input is uploaded or any spending is committed, until one of two authorizations applies:
+    - **per-job approval** for that one job;
+    - a **standing approval** scoped to service, operation, permitted data and spending limit, which enables that route for later jobs.
+  - Sending more or different data to an approved service needs renewed authorization.
+- **Data residency** [D-69]:
+  - **Prior authorization.** Every outbound transfer, including model and generation APIs in local mode, requires prior creator authorization covering that destination and data scope. A valid standing grant can cover repeated transfers. Declining makes the route unavailable.
+  - **Shown at project start:**
+    - every destination;
+    - the data categories;
+    - region and retention where known;
+    - estimated volume;
+    - estimated cost.
+  - **Inspectable before dispatch:** the actual prompt text and the manifest of file versions.
+  - **Fresh approval** is needed for:
+    - a new destination;
+    - broader data scope at an existing destination.
+  - **Not a substitute:** D-62 usage notifications after a call do not replace this check.
+- **Executable-capable assets** [D-70]:
+  - The original generated script-capable file is always opened inside D-56 isolation.
+  - Only validated data exported inside isolation may leave it, and only to a pinned trusted reconstruction operation qualified for that specific format and operation.
+  - Qualifying one export, e.g. a mesh export, never authorizes opening the original file outside isolation.
+- [DRAFT] **Toolchain distribution.** A signed catalog maps toolchain versions to image digests or local build recipes. Active attempts are pinned to their image. Revoked versions block new runs.
+- [DRAFT] **Windows GPU qualification.** Booting, GPU backend access and D-56 isolation are separate claims. The first D-35 experiment after building starts verifies them on T's RTX 5060, with CPU fallback disallowed and isolation recorded separately.

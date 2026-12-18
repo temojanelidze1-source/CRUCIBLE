@@ -4,7 +4,7 @@ Unresolved questions, parked topics and outstanding decisions. Each needs discus
 
 ## Parked topics (need a discussion round)
 
-1. **Code execution** (D-15). Decided policies: architecture (D-55 to D-57), permissions (D-58 to D-62), resources (D-63 to D-66). Remaining steps: location (including which deployment modes to support), safety and recovery, evidence. Unresolved details within the decided steps:
+1. **Code execution** (D-15). Decided policies: architecture (D-55 to D-57), permissions (D-58 to D-62), resources (D-63 to D-66), location (D-67 to D-70). Remaining steps: safety and recovery, evidence. Unresolved details within the decided steps:
    - implementation of the reservation lifecycle and outcome states (SPEC §18 drafts);
    - **hosted retention funding:** what happens when advance funding for protected or user-kept data runs out. D-65 requires a hard ceiling and D-66 protects the data, so the funding period and renewal behavior stay open. Neither unapproved charges nor deletion is assumed.
 2. **Generation precision**: how specs gain precision level by level; where expert pipeline knowledge comes from (discipline templates in the library, research at blueprint time, or both). Partly converged as drafts — see SPEC §8.
