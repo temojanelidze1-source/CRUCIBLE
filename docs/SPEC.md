@@ -279,7 +279,7 @@ Multi-gigabyte files must be accounted for [D-08].
 - **Adapters:** use the languages their tools require, e.g. Python for Blender scripting [D-48].
 - **Heavy generation** runs through external APIs [D-14].
 - **Agents** run through model APIs now, local models later [D-02].
-- **Code execution:** architecture (§16, D-55 to D-57), permissions (§17, D-58 to D-62) resources (§18, D-63 to D-66) and location (§19, D-67 to D-70) are decided. Safety and recovery, and evidence are open (OPEN.md).
+- **Code execution:** architecture (§16, D-55 to D-57), permissions (§17, D-58 to D-62) resources (§18, D-63 to D-66) location (§19, D-67 to D-70) and safety and recovery (§20, D-71 to D-75) are decided. Evidence is open (OPEN.md).
 
 ## 16. Execution architecture
 
@@ -391,3 +391,37 @@ Multi-gigabyte files must be accounted for [D-08].
   - Qualifying one export, e.g. a mesh export, never authorizes opening the original file outside isolation.
 - [DRAFT] **Toolchain distribution.** A signed catalog maps toolchain versions to image digests or local build recipes. Active attempts are pinned to their image. Revoked versions block new runs.
 - [DRAFT] **Windows GPU qualification.** Booting, GPU backend access and D-56 isolation are separate claims. The first D-35 experiment after building starts verifies them on T's RTX 5060, with CPU fallback disallowed and isolation recorded separately.
+
+## 20. Safety and recovery
+
+- [DRAFT] **Event log.** The orchestrator's state is an append-only event log, written durably before effects (local-first: SQLite WAL). Recovery replays the log and reconciles runs, VMs and reservations. Idempotency keys identify logical operations.
+- **Crash safety** [D-71]:
+  - at most one accepted publication per logical operation;
+  - external effects are recorded as intent → outcome; after a crash, intent without outcome is `uncertain`;
+  - no blind retry: reconcile with the provider, otherwise the operation stays blocked for the creator;
+  - the reservation is held until reconciled.
+- **Suspect runners** [D-72]:
+  - silence means suspect: authority is revoked on lease expiry;
+  - the runner self-stops; capacity is reclaimed after confirmed teardown;
+  - work resumes elsewhere from the last save state;
+  - returning results are rejected; repeat offenders are quarantined;
+  - infrastructure failures are a separate counter.
+- **Conflicting test results** [D-73]:
+  - acceptance is withheld; bounded repeats run in fresh environments; never retry until green;
+  - investigation chain: orchestrator (detect, repeat) → debugger (classify with evidence) → test writer / producing job / runner qualification;
+  - the manager is woken only for structural causes;
+  - unresolved at the limit.
+- **Damaged history** [D-74]:
+  - read-only recovery mode;
+  - restore from the newest verified history snapshot; replay only a verified tail; reconcile before writes;
+  - all data-transfer approvals are re-granted; salvage goes into a new unverified project;
+  - regular automatic history snapshots, several kept.
+- **Rollback and backup** [D-75]:
+  - atomic pointer repointing with downstream re-verification;
+  - irreversible external effects are listed;
+  - verified backup bundles; off-device needs D-69 approval.
+- [DRAFT] **Storage integrity:** atomic writes (temp, fsync, rename); durable-before-reference; in-flight protection from GC; incremental hash scrubbing; corrupted objects quarantined, with dependents marked stale.
+- [DRAFT] **Acceptance cases:**
+  - power loss after provider acceptance but before the receipt is stored;
+  - a disconnected runner returning after reassignment;
+  - an older backup containing a since-revoked authorization.
