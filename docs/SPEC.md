@@ -368,12 +368,26 @@ Multi-gigabyte files must be accounted for [D-08].
 - [DRAFT] **Topologies:** local, hosted, hybrid (a runner pool with members in both places). Remote runners connect outbound only.
 - **Placement authorization** [D-68]. Technical matching (*can* it run there) and placement authorization (*may* it go there) are separate checks.
   - There is no automatic paid fallback.
-  - Standing approvals are scoped to service, operation, data and spending limit.
-  - Broader data scope needs renewed authorization.
+  - A job that requires a paid remote runner waits, before any input is uploaded or any spending is committed, until one of two authorizations applies:
+    - **per-job approval** for that one job;
+    - a **standing approval** scoped to service, operation, permitted data and spending limit, which enables that route for later jobs.
+  - Sending more or different data to an approved service needs renewed authorization.
 - **Data residency** [D-69]:
-  - all destinations and costs are shown at project start;
-  - outgoing content can be inspected before dispatch;
-  - new scope needs fresh approval.
-- **Executable-capable assets** [D-70]. These are opened only inside isolation. The data-only conversion exception is qualified per format and operation.
+  - **Prior authorization.** Every outbound transfer, including model and generation APIs in local mode, requires prior creator authorization covering that destination and data scope. A valid standing grant can cover repeated transfers. Declining makes the route unavailable.
+  - **Shown at project start:**
+    - every destination;
+    - the data categories;
+    - region and retention where known;
+    - estimated volume;
+    - estimated cost.
+  - **Inspectable before dispatch:** the actual prompt text and the manifest of file versions.
+  - **Fresh approval** is needed for:
+    - a new destination;
+    - broader data scope at an existing destination.
+  - **Not a substitute:** D-62 usage notifications after a call do not replace this check.
+- **Executable-capable assets** [D-70]:
+  - The original generated script-capable file is always opened inside D-56 isolation.
+  - Only validated data exported inside isolation may leave it, and only to a pinned trusted reconstruction operation qualified for that specific format and operation.
+  - Qualifying one export, e.g. a mesh export, never authorizes opening the original file outside isolation.
 - [DRAFT] **Toolchain distribution.** A signed catalog maps toolchain versions to image digests or local build recipes. Active attempts are pinned to their image. Revoked versions block new runs.
 - [DRAFT] **Windows GPU qualification.** Booting, GPU backend access and D-56 isolation are separate claims. The first D-35 experiment after building starts verifies them on T's RTX 5060, with CPU fallback disallowed and isolation recorded separately.
