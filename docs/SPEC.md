@@ -287,3 +287,30 @@ Multi-gigabyte files must be accounted for [D-08].
 - **Attempts and runs** [DRAFT]. Each attempt gets a private workspace with scratch and staging space, created from immutable inputs. Build, probe and test requests are separate runs with their own IDs. Agents never execute anything directly: the orchestrator resolves spec-authorized operations on the trusted side. Only declared inputs are visible. Shared package caches are read-only. Publication goes through the orchestrator.
 - **Frozen candidate, clean verification** [D-57]. Outputs are frozen as content-addressed snapshots and tested in a fresh environment. Withheld tests stay outside the worker's environment. Results reference the snapshot, stage, spec, test suite and environment. Downstream jobs consume a specific verified snapshot ID.
 - **Reproduction key** [DRAFT]: image digest + input snapshot IDs + operation + dependency lockfiles + runner capability record.
+
+## 17. Permissions
+
+- **Three grants per attempt** [D-58]:
+
+  | Grant | Covers | Enforced by |
+  |---|---|---|
+  | Visibility | what enters the agent's context | context assembly |
+  | Process access | what a run can read, write and reach | VM mounts, egress firewall |
+  | Publication | owned outputs and typed reports | orchestrator check |
+
+  The manifest is bound to the attempt, the spec revision and the input snapshots.
+- **Build visibility example.** A worker sees its own file and the interfaces it uses. The build runs in a separate VM against the assembled project inputs. The worker receives only diagnostics scoped to its file, plus interface mismatches [D-58].
+- **Role boundaries** [D-59]:
+  - test writers never see implementation;
+  - managers never edit worker implementation;
+  - debuggers trace one edge at a time, and repairs are new assignments to the producing job.
+- **Packages** [D-60, D-61]:
+  - offline-only, with pinned, verified per-job bundles proven by an offline build probe;
+  - a missing package pauses the job and creates a request;
+  - the folder manager approves the request within project policy, and the orchestrator enforces that policy;
+  - bundles are versioned with spec revisions.
+- **External APIs** [D-62]:
+  - calls go through a proxy, and keys never enter the sandbox;
+  - each grant is per operation, with permitted inputs and a quota;
+  - the user is notified of usage.
+- [DRAFT] Full role permission table: Issue #6.
