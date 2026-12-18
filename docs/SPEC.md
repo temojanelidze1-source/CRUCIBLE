@@ -26,7 +26,7 @@ Crucible's components are benchmarked [D-06, D-15, D-20]. [DRAFT] Measuring the 
 2. **The structure carries the precision.** Specs are generated, checked and refined, so no agent needs to hold the whole project [D-49, D-06].
 3. **Encapsulation is non-negotiable.** Projects can only tighten it [D-11].
 4. **Build and measure, don't only predict.** Execution evidence drives generation [D-15, D-35]; [DRAFT] for the generation loop in §8.
-5. **The project document is the authority.** The system works autonomously to finish it; the creator is involved only when it can't be finished as written [D-36].
+5. **The project document is the authority.** The system works autonomously to finish it. For technical discoveries, the creator is involved only when the spec can't be finished as written [D-36]. Artistic results in visual software are a separate matter: the creator keeps real influence there [D-80].
 6. **Library first.** Search before generating [D-28].
 
 ## 3. Core entities
@@ -279,7 +279,7 @@ Multi-gigabyte files must be accounted for [D-08].
 - **Adapters:** use the languages their tools require, e.g. Python for Blender scripting [D-48].
 - **Heavy generation** runs through external APIs [D-14].
 - **Agents** run through model APIs now, local models later [D-02].
-- **Code execution:** architecture (§16, D-55 to D-57), permissions (§17, D-58 to D-62) resources (§18, D-63 to D-66) location (§19, D-67 to D-70) and safety and recovery (§20, D-71 to D-75) are decided. Evidence is open (OPEN.md).
+- **Code execution:** architecture (§16, D-55 to D-57), permissions (§17, D-58 to D-62) resources (§18, D-63 to D-66) location (§19, D-67 to D-70) safety and recovery (§20, D-71 to D-75) and evidence (§21, D-76 to D-79) are decided.
 
 ## 16. Execution architecture
 
@@ -436,3 +436,51 @@ Multi-gigabyte files must be accounted for [D-08].
   - power loss after provider acceptance but before the receipt is stored;
   - a disconnected runner returning after reassignment;
   - an older backup containing a since-revoked authorization.
+
+## 21. Evidence
+
+- **Per-phase records** [D-76]:
+
+  | Phase | Owner |
+  |---|---|
+  | Admission | orchestrator |
+  | Execution | runner (orchestrator if the runner is gone) |
+  | Verification | checker |
+  | Publication | orchestrator |
+
+  Investigations and uncertain effects are linked records and never edit run records. Unknown is never recorded as zero.
+- **Authority** [D-76]. The runner attests execution, the checker evaluates, the orchestrator decides publication, and evidence agents (D-78) prepare views without authority to rewrite any verdict. Separately: a hash proves the bytes are unchanged, not that a report is truthful.
+- **Completeness** [D-77]:
+  - Before execution, the checker fixes the required test-case identities, bound to the D-57 snapshot, stage, spec revision, test suite and environment.
+  - Acceptance needs a result for every identity, matched by identity, not count.
+  - A missing result is neither pass nor fail. It blocks acceptance, and each missing case is named and investigated, while all received results are preserved.
+  - Duplicates or skips without a verdict never satisfy a required identity, e.g. case 39 reporting twice while case 40 is missing.
+- **Role views** [D-78]:
+  - **Visibility first.** Visibility is applied before counting, ranking or truncating. Totals and references cover only evidence the recipient may access.
+  - **Labeling.** Shortened views are labeled with that scoped total and a reference. Incomplete capture is flagged separately, and its total may be unknown.
+  - **Uncovered requirements** always reach an authorized responsible role, without disclosing withheld cases to the worker.
+  - **No effect on verdicts.** A partial view never changes the checker's completeness decision.
+  - **Evidence agents.** Views are handled by dedicated evidence agents; their role spec is open.
+- **Creator view and controls** [D-79]. Defined as data now; the UI is open.
+  - **View:**
+    - progress per stage and feature;
+    - blocked items with reasons;
+    - costs against ceilings;
+    - data transfers and approvals;
+    - pending creator-only decisions;
+    - notifications.
+  - **Controls:**
+    - Pause, Stop;
+    - resource ceilings;
+    - approvals and standing authorizations;
+    - items kept for future projects.
+- **Artistic authority** [D-80]. For visual and artistic software (games; websites with visual design), a functionally passing result can still need creator input. The creator has real influence over artistic results. This is separate from D-36, which limits creator involvement in *technical* discoveries.
+- **Game asset pipeline** [D-80]:
+  - reference image → image model → parametric three.js code as the source of truth for geometry → glTF;
+  - Blender only bakes detail into textures, never editing geometry;
+  - a skeleton-only animation pipeline, with reference motion from pose estimation and measurable weight criteria (e.g. foot sliding, center of mass); retargeting is separate;
+  - a screenshot feedback loop for visual checks.
+- **Open:** where the review gates sit (games and visual websites) and how creator choices revise specs (OPEN.md).
+- [DRAFT] **Bounded records:** manifests, per-case results and evidence indexes live in storage; the record holds digests, references, counts and a summary.
+- [DRAFT] **Formats:** TRX/JUnit (tests), SARIF (diagnostics; a common format across disciplines), Cobertura (coverage), JSON (benchmarks).
+- [DRAFT] **Diagnostic grouping** is by deterministic signature, which is not proof of a common cause.
