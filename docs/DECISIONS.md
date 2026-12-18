@@ -86,7 +86,7 @@ Model proposals are not recorded here unless T approved them.
 - **D-53** (2026-12-18) Managers are woken only by detected conditions and rebuilt from the folder's records. A manager does for its folder what the architect does for the project. When its folder's files are complete, it is woken to check the folder's data flow and run its functional tests before the folder counts as finished.
 - **D-54** (2026-12-18) Acceptance tests are written before implementation, per stage. Each stage starts with an expandable walking skeleton. Missing work is detected by comparing requirement responsibility with actual execution, and test results are classified so that expected failures don't trigger debuggers.
 
-## Code execution (Issues #4, #6, #8)
+## Code execution (Issues #4, #6, #8, #10)
 
 - **D-55** (2026-12-18) Runners advertise capabilities (OS, isolation boundary, toolchain versions, GPU/driver/graphics API, display mode, network policy); specs declare requirements; if no runner matches, the run is blocked, never silently downgraded. Crucible can be a downloadable app (runners on the user's machine) or a hosted web app whose backend provides runners; the capability model applies to both.
 - **D-56** (2026-12-18) Generated code always runs behind a VM boundary or an explicitly qualified equivalent, never in a plain shared-kernel container, to reduce the risk of damage to the host device (T: "so we dont brick the device"). Execution of generated code is blocked unless the selected runner provides a VM boundary or an explicitly qualified equivalent. No alternative qualifies merely by advertising a capability.
@@ -102,6 +102,11 @@ Model proposals are not recorded here unless T approved them.
 - **D-64** (2026-12-18) With insufficient capacity, work simply runs slower; ordering is an internal optimization, defaulting to longest remaining dependency chain first. If the machine cannot run something at all (a required capability is missing), that is checked against the project's requirements at the start and pointed out to the creator immediately.
 - **D-65** (2026-12-18) The hosted version is a paid service. Each project has a hard spending ceiling covering compute, storage, transfer and APIs; charges are reserved before they occur; at the ceiling, jobs are blocked (not failed) and the user is told. Retention costs of protected snapshots are reserved in advance.
 - **D-66** (2026-12-18) Storage: a global ceiling per store with an emergency reserve, plus per-project retention and quota. Anything referenced by accepted work, open jobs, trace history, pending checks or recorded decisions is protected; everything else is collected after a grace period with a final reference check. The user may choose to keep items for future projects; kept items are protected and count against their quota. If protected data fills the store, new work is blocked and reported.
+
+- **D-67** (2026-12-18) Local first: the downloadable version is built first, with T's machine (RTX 5060, 32 GB RAM) as the reference. Hosted and hybrid deployments come later through the same runner interface.
+- **D-68** (2026-12-18) No automatic paid fallback. A job that can only run on a paid remote runner waits for the creator's authorization, standing (scoped to service, operation, permitted data and spending limit) or per job. Sending more or different data to an already approved service requires renewed authorization.
+- **D-69** (2026-12-18) Data leaving the machine: at project start the creator sees every destination, data category, region and retention where known, estimated volume and estimated cost; outgoing content (prompt text, manifest of file versions) can be inspected before dispatch; a new destination or broader data scope needs fresh approval; declining makes that route unavailable.
+- **D-70** (2026-12-18) Generated asset files whose formats can carry scripts (e.g. `.blend`) are treated as executable and opened only inside isolation. The only exception is a data-only conversion (export inside isolation, validate, reconstruct with a pinned trusted operation), qualified separately for each format and operation.
 
 ## Parked by T
 
