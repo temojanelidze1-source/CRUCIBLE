@@ -401,25 +401,36 @@ Multi-gigabyte files must be accounted for [D-08].
   - no blind retry: reconcile with the provider, otherwise the operation stays blocked for the creator;
   - the reservation is held until reconciled.
 - **Suspect runners** [D-72]:
-  - silence means suspect: authority is revoked on lease expiry;
-  - the runner self-stops; capacity is reclaimed after confirmed teardown;
-  - work resumes elsewhere from the last save state;
-  - returning results are rejected; repeat offenders are quarantined;
-  - infrastructure failures are a separate counter.
+  - silence means suspect: publication and API authority are revoked on lease expiry;
+  - the runner self-stops even when offline; capacity is reclaimed only after confirmed teardown;
+  - **resumption** happens from the last committed save state, and only on a healthy, eligible (D-55), authorized runner, respecting Pause/Stop (D-63), placement authorization (D-68) and data authorization (D-69); if no runner qualifies, the work waits;
+  - D-71 uncertain operations stay blocked;
+  - a returning runner's late results are kept as evidence only;
+  - repeat offenders are quarantined;
+  - infrastructure losses are excluded from both worker attempts (D-17) and failed-fix rounds (D-26); actual resource consumption is still accounted.
 - **Conflicting test results** [D-73]:
-  - acceptance is withheld; bounded repeats run in fresh environments; never retry until green;
-  - investigation chain: orchestrator (detect, repeat) → debugger (classify with evidence) → test writer / producing job / runner qualification;
-  - the manager is woken only for structural causes;
-  - unresolved at the limit.
+  - **Separate path.** This is a separate path from ordinary debugger deployment (§4, §11): conflicting verdicts trigger investigation immediately, without exhausting worker attempts first.
+  - **Handling.** Acceptance is withheld, both comparable results are preserved, and bounded repeats run in fresh environments. Never retry until green.
+  - **Investigation chain:**
+    1. the orchestrator detects the conflict and runs the repeats;
+    2. a debugger classifies the cause with evidence;
+    3. routing:
+       - a defective test goes to the test writer;
+       - nondeterministic code goes to the debugger, or to a repair assignment for the producing job;
+       - environment drift goes to runner qualification, and that runner's results are excluded until it requalifies.
+  - **Non-verdicts.** A disconnected runner or a timeout supplies no functional verdict.
+  - **Escalation.** The folder manager is woken only for structural causes; the result stays unresolved at the investigation limit.
 - **Damaged history** [D-74]:
-  - read-only recovery mode;
-  - restore from the newest verified history snapshot; replay only a verified tail; reconcile before writes;
-  - all data-transfer approvals are re-granted; salvage goes into a new unverified project;
-  - regular automatic history snapshots, several kept.
+  - **Read-only recovery mode:** dispatch, publication and deletion stay disabled throughout recovery.
+  - **Restore:** the newest verified history snapshot is restored into a separate location; only a verified contiguous tail is replayed; charges and reservations are reconciled before writes are enabled.
+  - **Fresh consent:** after damaged-history recovery, the creator must grant every data-transfer approval again (D-69). Nothing is restored automatically, including for reconciliation requests that would send data. An ordinary restart with intact history keeps valid approvals.
+  - **Salvage:** if no trustworthy history remains, only separate unverified salvage into a new project is allowed.
+  - **Regular history snapshots:** Crucible takes consistent snapshots of its own history automatically and keeps several past ones.
 - **Rollback and backup** [D-75]:
-  - atomic pointer repointing with downstream re-verification;
-  - irreversible external effects are listed;
-  - verified backup bundles; off-device needs D-69 approval.
+  - **Atomic repointing.** Rollback atomically repoints to earlier verified, compatible snapshots. History is preserved; the rollback itself is an event.
+  - **Downstream consistency.** Downstream results must correspond to the restored inputs. If rollback swaps input B back to A, outputs built from B are not re-checked as if they matched A. Either the matching earlier downstream result built from A is restored, or the output is rebuilt against A, then re-verified under D-57.
+  - **Irreversible effects.** Payments, transfers and external writes are shown to the creator.
+  - **Backups** are self-contained bundles, re-verified by hash on restore. Off-device backups need D-69 approval.
 - [DRAFT] **Storage integrity:** atomic writes (temp, fsync, rename); durable-before-reference; in-flight protection from GC; incremental hash scrubbing; corrupted objects quarantined, with dependents marked stale.
 - [DRAFT] **Acceptance cases:**
   - power loss after provider acceptance but before the receipt is stored;
