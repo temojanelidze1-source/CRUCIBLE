@@ -25,6 +25,10 @@ Approved by T on 2026-12-18 (see DECISIONS.md, D-47).
 6. **Phase decides the deliverable.** In a definition phase: definitions, options, trade-offs, questions. No code until T approves the spec in the repo.
 7. **Nothing outside the task without asking.** If something else would help, say it in one sentence and wait.
 
+## Signatures
+
+Both models may post through T's GitHub account, so every comment, review and PR description written by a model starts with a signature line ("Claude →" or "ChatGPT →"). Unsigned text from T's account is T's own.
+
 ## Document authority
 
 | File | Purpose |
