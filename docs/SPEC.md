@@ -549,3 +549,24 @@ Multi-gigabyte files must be accounted for [D-08].
 - [DRAFT] **Bounded records:** manifests, per-case results and evidence indexes live in storage; the record holds digests, references, counts and a summary.
 - [DRAFT] **Formats:** TRX/JUnit (tests), SARIF (diagnostics; a common format across disciplines), Cobertura (coverage), JSON (benchmarks).
 - [DRAFT] **Diagnostic grouping** is by deterministic signature, which is not proof of a common cause.
+
+## 21a. Evidence agent
+
+- **Two sections per view** [D-88]:
+  - **Factual**, rendered mechanically by the orchestrator: excerpts, required items, totals, case identities, conflict pairs.
+  - **Interpretation**, written by the evidence agent: ranking, grouping, mapping, labeled hypotheses.
+
+  The agent cannot author or alter facts, and cannot change verdicts.
+- **Worker views are observation-only** [D-89]. Hypotheses appear only in manager and debugger views.
+- **Overflow** [D-90]. Required items are paginated with a persistent blocker until delivery is complete. This clears only the delivery blocker.
+- **Failure policy** [D-91]:
+  - one retry for repairable defects;
+  - otherwise a mechanical view;
+  - never extra visibility;
+  - never an effect on verdicts or wake-ups.
+- **Model tier** [D-92]. A cheaper model is allowed if benchmarks show equal downstream outcomes.
+- [DRAFT] **Transformation spec:**
+  - input: the visibility-scoped evidence index, bounded run records, the consumer role and budget, the orchestrator's required items and totals;
+  - no execution, no network;
+  - output: a schema-versioned view.
+- [DRAFT] **Generation and caching.** Views are generated on demand and cached by evidence revision, grant, spec revision, role, investigation phase, budget and view-policy version, rechecked at delivery. A debugger's stage-two view never appears during its first pass. Remote summarizers need D-69 authorization.
