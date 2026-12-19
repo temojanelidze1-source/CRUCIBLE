@@ -14,6 +14,8 @@ Unresolved questions, parked topics and outstanding decisions. Each needs discus
 5. **Evidence agent role** (D-78): its transformation spec. Inputs: raw evidence references within the consumer's visibility. Output: per-role views. Checked against the mechanical rules (visibility first, labeled truncation, missing vs. truncated, uncovered requirements visible).
 6. **Artistic review and creator influence** (D-80): where art review gates sit in the asset and animation pipeline (concept variants, style reference approval, turntable and animation previews) and how creator choices become spec changes; the equivalent for visual web design.
 
+7. **Orientation bootstrap** (D-87): the survey architect has no approved intent or complete DAG yet. Proposed fallback (draft): the creator's raw answers plus the survey coverage report.
+
 ## Questions not yet decided
 
 - How contradictory creator answers are handled during the survey beyond D-46 (classification details).
