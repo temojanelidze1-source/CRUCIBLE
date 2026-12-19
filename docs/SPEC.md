@@ -74,13 +74,19 @@ The work structure **is** the project tree. There are no title-based roles [D-50
 | File (or class, or small group of files) | Worker | The file's implementation, per its transformation spec |
 
 - **The manager is the architect of its own folder:** layout, internal structure, public interface [D-53].
+- **Information tiers** [D-82]:
+  - **Global** is architect-owned, eligible everywhere and selectively loaded.
+  - **Local** is folder-owned.
+  - A folder uses its own local, plus controlled inheritance from its ancestors, plus selected global. Never another folder's local.
+  - Enforced for code by a dependency gate in every build (Roslyn analyzers, backed by architecture tests), and for agents by context assembly.
+- [DRAFT] **Promotion.** A local item another folder needs is promoted: its contract goes to global or to the nearest common parent, and the implementation stays local, through the D-81 chain. Promotion exposes only the necessary contract or shared type; the implementation stays local. The global tier's scope is as decided in D-82 (contracts and shared types, standards, glossary, pitfalls, project document). Its loaded size is measured. Global changes re-verify only affected consumers. Semantic duplicates are detected before promotion.
 - **Encapsulation is enforced by the build where the boundary is an assembly** [D-50]:
   - a folder that is its own C# project (`.csproj`) keeps everything `internal` except its declared public interface;
   - references between projects are wired by the architect;
   - crossing such a boundary fails compilation.
-- **Ownership boundaries are not always build-enforced boundaries.** C# `internal` restricts access per assembly, so namespace folders inside the same project can see each other's internal members. The enforcement mechanism for same-assembly folders and for non-code asset folders is open (OPEN.md). Candidates:
-  - architecture tests or Roslyn analyzers that fail the build on forbidden namespace dependencies;
-  - path-scoped write permissions in the worker's environment.
+- **Project boundaries are an architect decision** made from architecture needs, independent of manager creation [D-82].
+- **Same-assembly folders (C#)** [D-82]. C# `internal` restricts access per assembly only, so inside one assembly the required dependency gate is decided: Roslyn analyzers in every build, backed by architecture tests. It fails the build on references the declared structure does not allow. This gate is C#-specific.
+- **Non-code folders** [D-82]. Where no qualified dependency gate exists, the boundary is ownership plus mounts only. Mounts control writes; they do not verify asset dependencies. This is recorded as a limitation until a per-stack gate is qualified.
 - **Contracts are real code**, e.g. interfaces and DTOs in a contracts project, built first so every worker compiles against them [D-50].
 - **Size is counted in the tree:** files and classes per folder, folders per manager. An oversized folder splits into subfolders with their own managers [D-50].
 - **Non-code follows the same rule,** e.g. `Assets/Characters/Knight/Mesh`, `Rig`, `Animations/…` [D-50].
@@ -94,6 +100,65 @@ Orders.sln                         architect
 ├── src/Orders.Infrastructure/     manager; Payments/, Email/ → workers
 └── tests/Orders.Tests/            test writer, mirrors src/
 ```
+
+### Architecture and evolution [D-81]
+The architect (a stronger model working from a schema) aims to write the complete architecture upfront.
+- **Source of precision:** the actual file and type structure, plus the target stack's own required components, types, schemas and validators, not agents' general knowledge.
+- **Compatibility with §8:** job specs are still refined progressively (§8, D-49), *within* that upfront architecture.
+
+When the architecture missed something, agents escalate it, and every level validates the escalation [D-83]:
+1. **Orchestrator:** revision, scope, evidence, duplicates.
+2. **Folder manager:** resolves local problems itself.
+3. **Architect:** only changes to structure it owns.
+4. **Orchestrator before commit.**
+
+Only confirmed, deduplicated omissions count against the architect.
+
+**What is hidden** [D-83]. Evaluations *of the agent itself* are hidden from that agent: its scores, benchmarks, miss counts, and the mechanics of how its escalations are validated. When reporting a gap, it sees only its report channel and the outcome.
+
+**What is not hidden.** Material needed for the assigned job stays visible under the earlier decisions:
+- D-16 public examples;
+- D-58 scoped diagnostics;
+- for managers, child results under D-06.
+
+Example: an integration manager sees its children's failures, but never its own omission score. D-83 supersedes no earlier visibility decision.
+
+### Features [D-84]
+- **A feature is a view over its requirements, owned through the tree.** There is no feature-manager type.
+- **Integration obligations** are recorded per stage: requirement IDs, integration spec, owner, and the exact snapshot set. Where no existing folder fits as owner, the architect assigns a concrete integration job or integration folder.
+- **Responsibility handoff** (D-76, D-86):
+  - the integration folder's manager coordinates the continuous integration checks while parts are written;
+  - the independent checker records verification;
+  - the orchestrator controls publication;
+  - the architect is not involved except for structural escalations.
+- **Verification** requires the applicable stage requirements plus integration checks passing on one consistent snapshot set. When any component changes, previous integration evidence becomes historical until the new combination is verified.
+- **Artistic approval** (D-80) is tracked separately and owned by the creator.
+
+### Cost [D-85]
+- Recorded at the operation that incurred it.
+- Predicted from file count and type, toolchain, stage and input size.
+- Calibration runs only where uncertainty matters.
+- History is shared across projects with permission.
+
+### Managers vs. orchestrator [D-86]
+- **Rules go to the orchestrator:** detection, validation, scheduling, enforcement, records.
+- **Judgment goes to managers:** decomposition, specs, classifying discovered work, approvals within policy, adequacy of the folder's checks.
+- A manager's decisions take effect only after orchestrator validation.
+
+### Orientation [D-87]
+Every agent gets a fixed-size, mechanically generated orientation block:
+- creator intent, taken from the requirements (independent of the architecture);
+- the project in one paragraph;
+- the requirement IDs and feature its job serves;
+- its data-flow position: producers and consumers by name and interface, plus **what consumers need** from its output, after D-58 visibility is applied and without exposing evaluation checks (e.g. the payment job needs the total the customer confirmed);
+- the stage and its definition of done.
+
+Knowing is not permission. Orientation never describes checks, and its effect is measured.
+
+**Bootstrap case.** During the survey (D-41), there is no approved intent and no complete DAG yet, so the D-87 block cannot exist for the survey architect.
+- [DRAFT] Fallback: its orientation is the creator's raw answers plus the survey coverage report.
+- It switches to D-87 orientation once the project document is approved.
+- Open (OPEN.md).
 
 ### Discovered work [D-51]
 A worker that finds work beyond its spec reports to its folder's manager. The manager decides:
