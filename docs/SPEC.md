@@ -74,10 +74,17 @@ The work structure **is** the project tree. There are no title-based roles [D-50
 | File (or class, or small group of files) | Worker | The file's implementation, per its transformation spec |
 
 - **The manager is the architect of its own folder:** layout, internal structure, public interface [D-53].
+- **Information tiers** [D-82]:
+  - **Global** is architect-owned, eligible everywhere and selectively loaded.
+  - **Local** is folder-owned.
+  - A folder uses its own local, plus controlled inheritance from its ancestors, plus selected global. Never another folder's local.
+  - Enforced for code by a dependency gate in every build (Roslyn analyzers, backed by architecture tests), and for agents by context assembly.
+- [DRAFT] **Promotion.** A local item another folder needs is promoted: its contract goes to global or to the nearest common parent, and the implementation stays local, through the D-81 chain. Global holds contracts and standards only, with a measured size. Global changes re-verify only affected consumers. Semantic duplicates are detected before promotion.
 - **Encapsulation is enforced by the build where the boundary is an assembly** [D-50]:
   - a folder that is its own C# project (`.csproj`) keeps everything `internal` except its declared public interface;
   - references between projects are wired by the architect;
   - crossing such a boundary fails compilation.
+- **Project boundaries are an architect decision** made from architecture needs, independent of manager creation [D-82].
 - **Ownership boundaries are not always build-enforced boundaries.** C# `internal` restricts access per assembly, so namespace folders inside the same project can see each other's internal members. The enforcement mechanism for same-assembly folders and for non-code asset folders is open (OPEN.md). Candidates:
   - architecture tests or Roslyn analyzers that fail the build on forbidden namespace dependencies;
   - path-scoped write permissions in the worker's environment.
@@ -94,6 +101,43 @@ Orders.sln                         architect
 ├── src/Orders.Infrastructure/     manager; Payments/, Email/ → workers
 └── tests/Orders.Tests/            test writer, mirrors src/
 ```
+
+### Architecture and evolution [D-81]
+The architect (a stronger model working from a schema) aims to write the complete architecture upfront. When the architecture missed something, agents escalate it, and every level validates the escalation [D-83]:
+1. **Orchestrator:** revision, scope, evidence, duplicates.
+2. **Folder manager:** resolves local problems itself.
+3. **Architect:** only changes to structure it owns.
+4. **Orchestrator before commit.**
+
+Only confirmed, deduplicated omissions count against the architect. Checks and metrics are invisible to the agents being checked; they see only their report channel and the outcome [D-83].
+
+### Features [D-84]
+- **A feature is a view over its requirements, owned through the tree.** There is no feature-manager type.
+- **Integration obligations** are recorded per stage: requirement IDs, integration spec, owner, and the exact snapshot set.
+- **Verification** happens only when integration checks pass on the same versions of all parts.
+- **Integration checks run continuously** while parts are written, owned by the integration folder's manager with a checker, not by the architect.
+- **Artistic approval** is tracked separately and owned by the creator.
+
+### Cost [D-85]
+- Recorded at the operation that incurred it.
+- Predicted from file count and type, toolchain, stage and input size.
+- Calibration runs only where uncertainty matters.
+- History is shared across projects with permission.
+
+### Managers vs. orchestrator [D-86]
+- **Rules go to the orchestrator:** detection, validation, scheduling, enforcement, records.
+- **Judgment goes to managers:** decomposition, specs, classifying discovered work, approvals within policy, adequacy of the folder's checks.
+- A manager's decisions take effect only after orchestrator validation.
+
+### Orientation [D-87]
+Every agent gets a fixed-size, mechanically generated orientation block:
+- creator intent, taken from the requirements (independent of the architecture);
+- the project in one paragraph;
+- the requirement IDs and feature its job serves;
+- its data-flow position (producers and consumers by name and interface);
+- the stage and its definition of done.
+
+Knowing is not permission. Orientation never describes checks, and its effect is measured.
 
 ### Discovered work [D-51]
 A worker that finds work beyond its spec reports to its folder's manager. The manager decides:
