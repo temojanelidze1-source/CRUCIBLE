@@ -11,7 +11,7 @@ Unresolved questions, parked topics and outstanding decisions. Each needs discus
 3. **Management detail**: decided in D-82 to D-87.
 4. **Development stages chart**: the combined lifecycle + agent activity chart exists in chat; it needs a version in the repo. Other views (feature progression, technical transformations, recovery and change) follow later.
 
-5. **Evidence agent role**: decided in D-88 to D-92.
+5. **Evidence agent role**: responsibilities and policies decided in D-88 to D-92. The exact view schema, environment and caching mechanics remain proposals (SPEC §21a).
 6. **Artistic review and creator influence** (D-80): where art review gates sit in the asset and animation pipeline (concept variants, style reference approval, turntable and animation previews) and how creator choices become spec changes; the equivalent for visual web design.
 
 7. **Orientation bootstrap** (D-87): the survey architect has no approved intent or complete DAG yet. Proposed fallback (draft): the creator's raw answers plus the survey coverage report.

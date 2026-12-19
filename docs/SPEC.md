@@ -236,8 +236,8 @@ Workers are identified by their transformation, never by a title [D-10]. Example
   - effective permissions = project ∩ toolchain ∩ role ∩ job;
   - layers can only narrow;
   - handoffs are typed (verified facts, observed failures, hypotheses, proposed solutions, approved decisions);
-  - the debugger forms its own diagnosis before seeing earlier diagnoses;
   - broader manager responsibilities beyond §4a.
+- **The debugger forms its own diagnosis before seeing earlier diagnoses** [D-89].
 - **Managers are rebuilt from the folder's records each time they're woken** [D-53].
 
 ## 7. Project definition (survey)
@@ -525,7 +525,7 @@ Multi-gigabyte files must be accounted for [D-08].
   - **Labeling.** Shortened views are labeled with that scoped total and a reference. Incomplete capture is flagged separately, and its total may be unknown.
   - **Uncovered requirements** always reach an authorized responsible role, without disclosing withheld cases to the worker.
   - **No effect on verdicts.** A partial view never changes the checker's completeness decision.
-  - **Evidence agents.** Views are handled by dedicated evidence agents; their role spec is open.
+  - **Evidence agents.** Views are handled by dedicated evidence agents (§21a).
 - **Creator view and controls** [D-79]. Defined as data now; the UI is open.
   - **View:**
     - progress per stage and feature;
@@ -552,21 +552,38 @@ Multi-gigabyte files must be accounted for [D-08].
 
 ## 21a. Evidence agent
 
+D-88 to D-92 settle the role's responsibilities and policies. The exact input/output schema, environment and caching mechanics remain proposals, marked [DRAFT] below.
+
 - **Two sections per view** [D-88]:
   - **Factual**, rendered mechanically by the orchestrator: excerpts, required items, totals, case identities, conflict pairs.
   - **Interpretation**, written by the evidence agent: ranking, grouping, mapping, labeled hypotheses.
 
   The agent cannot author or alter facts, and cannot change verdicts.
-- **Worker views are observation-only** [D-89]. Hypotheses appear only in manager and debugger views.
-- **Overflow** [D-90]. Required items are paginated with a persistent blocker until delivery is complete. This clears only the delivery blocker.
+- **Worker views are observation-only** [D-89]:
+  - exact scoped diagnostics;
+  - visible expected vs. actual values;
+  - for a *completed* withheld test that failed, only the authorized requirement-level information;
+  - "verification incomplete" is reserved for *missing* evidence.
+
+  Inferred file mappings, causal groups and hypotheses stay out of worker views, and out of the debugger's independent first pass. A conflicting verdict still triggers immediate investigation (D-73).
+- **Mandatory pages** [D-90]:
+  - deterministic, owned by the orchestrator, and never reordered by ranking;
+  - delivery is tracked per assignment and evidence revision under the current grant, the fallback included;
+  - delivery is complete only when every page has been delivered once. Example: page 2 arriving twice while page 3 is absent is still incomplete;
+  - a budget too small for the required items triggers paging, not a retry or silent omission;
+  - completion clears only the delivery blocker.
 - **Failure policy** [D-91]:
-  - one retry for repairable defects;
-  - otherwise a mechanical view;
-  - never extra visibility;
-  - never an effect on verdicts or wake-ups.
-- **Model tier** [D-92]. A cheaper model is allowed if benchmarks show equal downstream outcomes.
+  - one retry, for a repairable defect, while the same scoped input is still authorized;
+  - if the retry fails, a mechanical view is rendered;
+  - if the grant is revoked or the inputs change, the old view is discarded and revalidated before anything is rendered, the fallback included;
+  - with no current grant, nothing is delivered. Example: a reassigned worker never receives its predecessor's diagnostics through a delayed fallback;
+  - no extra visibility is granted to fix a view, and a failed view has no effect on verdicts or wake-ups.
+- **Model tier** [D-92]:
+  - a cheaper model is allowed only if benchmarks **per role** show equal downstream outcomes;
+  - evidence for worker views doesn't authorize a cheaper model for debugger views;
+  - automatic switch-back if quality drops.
 - [DRAFT] **Transformation spec:**
-  - input: the visibility-scoped evidence index, bounded run records, the consumer role and budget, the orchestrator's required items and totals;
+  - input: the visibility-scoped evidence index, bounded run records, consumer role and budget, the orchestrator's required items and totals;
   - no execution, no network;
   - output: a schema-versioned view.
 - [DRAFT] **Generation and caching.** Views are generated on demand and cached by evidence revision, grant, spec revision, role, investigation phase, budget and view-policy version, rechecked at delivery. A debugger's stage-two view never appears during its first pass. Remote summarizers need D-69 authorization.
